@@ -431,7 +431,7 @@ function compiled(userOptions: PluginOptions = {}): any {
         try {
           // Sort entries by filePath for stable cross-file ordering, then
           // collect all rules. Deduplication happens downstream in `sort()`
-          // via `postcss-discard-duplicates`.
+          // via `discardDuplicateNodes`.
           const sortedEntries = [...collectedStyleRulesByFile.entries()].sort(([keyA], [keyB]) =>
             keyA > keyB ? 1 : -1
           );

@@ -1,6 +1,6 @@
 import postcss from 'postcss';
-import discardDuplicates from 'postcss-discard-duplicates';
 
+import { discardDuplicateNodes } from './plugins/discard-duplicate-nodes';
 import { mergeDuplicateAtRules } from './plugins/merge-duplicate-at-rules';
 import { sortStyleSheet } from './plugins/sort-style-sheet';
 
@@ -30,7 +30,7 @@ export function sort(
   }
 ): string {
   const result = postcss([
-    discardDuplicates(),
+    discardDuplicateNodes(),
     mergeDuplicateAtRules(),
     sortStyleSheet({ sortAtRulesEnabled, sortShorthandEnabled }),
   ]).process(stylesheet, {
