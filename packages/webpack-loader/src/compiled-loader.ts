@@ -16,6 +16,65 @@ import type { CompiledLoaderOptions } from './types';
 
 let hasErrored = false;
 
+// Defined once so every call to `getOptions` receives the same object. ajv caches compiled
+// validators by schema identity, so a new object per module would be recompiled for every file.
+const loaderOptionsSchema = {
+  type: 'object',
+  properties: {
+    bake: {
+      type: 'boolean',
+    },
+    extract: {
+      type: 'boolean',
+    },
+    importReact: {
+      type: 'boolean',
+    },
+    nonce: {
+      type: 'string',
+    },
+    resolve: {
+      type: 'object',
+    },
+    extensions: {
+      type: 'array',
+    },
+    parserBabelPlugins: {
+      type: 'array',
+    },
+    transformerBabelPlugins: {
+      type: 'array',
+    },
+    [pluginName]: {
+      type: 'boolean',
+    },
+    ssr: {
+      type: 'boolean',
+    },
+    optimizeCss: {
+      type: 'boolean',
+    },
+    addComponentName: {
+      type: 'boolean',
+    },
+    extractStylesToDirectory: {
+      type: 'object',
+    },
+    resolver: {
+      type: 'string',
+    },
+    importSources: {
+      type: 'array',
+    },
+    classHashPrefix: {
+      type: 'string',
+    },
+    collisionResistantHash: {
+      type: 'boolean',
+    },
+  },
+} as const;
+
 /**
  * Returns user configuration.
  *
@@ -45,62 +104,7 @@ function getLoaderOptions(context: LoaderContext<CompiledLoaderOptions>) {
     ? // Webpack v4 flow
       getOptions(context)
     : // Webpack v5 flow
-      context.getOptions({
-        type: 'object',
-        properties: {
-          bake: {
-            type: 'boolean',
-          },
-          extract: {
-            type: 'boolean',
-          },
-          importReact: {
-            type: 'boolean',
-          },
-          nonce: {
-            type: 'string',
-          },
-          resolve: {
-            type: 'object',
-          },
-          extensions: {
-            type: 'array',
-          },
-          parserBabelPlugins: {
-            type: 'array',
-          },
-          transformerBabelPlugins: {
-            type: 'array',
-          },
-          [pluginName]: {
-            type: 'boolean',
-          },
-          ssr: {
-            type: 'boolean',
-          },
-          optimizeCss: {
-            type: 'boolean',
-          },
-          addComponentName: {
-            type: 'boolean',
-          },
-          extractStylesToDirectory: {
-            type: 'object',
-          },
-          resolver: {
-            type: 'string',
-          },
-          importSources: {
-            type: 'array',
-          },
-          classHashPrefix: {
-            type: 'string',
-          },
-          collisionResistantHash: {
-            type: 'boolean',
-          },
-        },
-      });
+      context.getOptions(loaderOptionsSchema);
 
   return {
     bake,
