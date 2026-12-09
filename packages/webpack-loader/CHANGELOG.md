@@ -1,5 +1,13 @@
 # @compiled/webpack-loader
 
+## 1.1.2
+
+### Patch Changes
+
+- 8c3383a: Pass the same options schema object to `getOptions` for every module. `schema-utils` caches compiled validators by schema identity, so the loader previously recompiled its options validator for every file, which was slow and kept every compiled validator in memory in large builds.
+- Updated dependencies [a130a3b]
+  - @compiled/css@3.1.1
+
 ## 1.1.1
 
 ### Patch Changes
