@@ -4,6 +4,8 @@
 
 import { join } from 'path';
 
+import compiledLoader from '../compiled-loader';
+
 import { bundle as bundleEntry } from './test-utils';
 import type { BundleOptions } from './test-utils';
 
@@ -141,3 +143,23 @@ describe.each<'development' | 'production'>(['development', 'production'])(
     });
   }
 );
+
+describe('webpack loader options', () => {
+  it('passes the same schema object to getOptions for every module', async () => {
+    const schemas: unknown[] = [];
+    const createContext = (resourcePath: string) => ({
+      resourcePath,
+      async: () => () => undefined,
+      getOptions: (schema: unknown) => {
+        schemas.push(schema);
+        return {};
+      },
+    });
+
+    await compiledLoader.call(createContext('/first.ts') as any, "console.log('first');");
+    await compiledLoader.call(createContext('/second.ts') as any, "console.log('second');");
+
+    expect(schemas).toHaveLength(2);
+    expect(schemas[0]).toBe(schemas[1]);
+  });
+});
