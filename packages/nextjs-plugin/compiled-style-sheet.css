@@ -1,0 +1,9 @@
+/*
+ * @compiled/nextjs-plugin:style-sheet
+ *
+ * A placeholder. Do not add rules to this file.
+ *
+ * The plugin's loaders add an import of this file to every file that has Compiled styles. In the
+ * browser build they replace its contents with every rule in the app, in the order Compiled
+ * requires. The server build keeps the file as it is, and nothing reads it there.
+ */

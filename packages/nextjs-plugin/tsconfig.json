@@ -1,0 +1,17 @@
+{
+  "extends": "../tsconfig.options.json",
+  "compilerOptions": {
+    "rootDir": "src",
+    "outDir": "dist",
+    "target": "es2019",
+    "lib": ["es2019"]
+  },
+  "include": ["src/**/*"],
+  "exclude": ["src/__tests__/**/*", "dist"],
+  "references": [
+    { "path": "../babel-plugin" },
+    { "path": "../babel-plugin-strip-runtime" },
+    { "path": "../css" },
+    { "path": "../utils" }
+  ]
+}

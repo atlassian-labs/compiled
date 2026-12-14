@@ -1,0 +1,39 @@
+{
+  "name": "@compiled/nextjs-plugin",
+  "version": "0.0.0",
+  "description": "A familiar and performant compile time CSS-in-JS library for React - experimental Next.js (Turbopack) plugin.",
+  "homepage": "https://compiledcssinjs.com",
+  "bugs": "https://github.com/atlassian-labs/compiled/issues/new?assignees=&labels=bug&template=bug_report.md",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/atlassian-labs/compiled.git",
+    "directory": "packages/nextjs-plugin"
+  },
+  "license": "Apache-2.0",
+  "author": "Stephen Dwyer",
+  "main": "./dist/index.js",
+  "module": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "files": [
+    "compiled-style-sheet.css",
+    "dist",
+    "src"
+  ],
+  "dependencies": {
+    "@babel/core": "^7.26.10",
+    "@compiled/babel-plugin": "^3.0.0",
+    "@compiled/babel-plugin-strip-runtime": "^3.0.0",
+    "@compiled/css": "^3.1.1",
+    "@compiled/utils": "^0.14.0"
+  },
+  "devDependencies": {
+    "@compiled/react": "^2.0.0",
+    "@types/babel__core": "^7.20.3",
+    "next": "^16.4.5",
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1"
+  },
+  "peerDependencies": {
+    "next": ">= 16.2.0"
+  }
+}

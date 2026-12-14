@@ -8,6 +8,7 @@
     { "path": "css/tsconfig.json" },
     { "path": "eslint-plugin/tsconfig.json" },
     { "path": "jest/tsconfig.json" },
+    { "path": "nextjs-plugin/tsconfig.json" },
     { "path": "parcel-optimizer/tsconfig.json" },
     { "path": "parcel-transformer/tsconfig.json" },
     { "path": "parcel-transformer-external/tsconfig.json" },
