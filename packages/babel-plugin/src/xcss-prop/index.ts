@@ -7,14 +7,6 @@ import { compiledTemplate } from '../utils/build-compiled-component';
 import { buildCss, generateCacheForCSSMap } from '../utils/css-builders';
 import { transformCssItems } from '../utils/transform-css-items';
 
-function getJsxAttributeExpressionContainer(path?: NodePath<t.JSXAttribute>) {
-  if (path?.node && t.isJSXExpressionContainer(path.node.value)) {
-    return path.node.value;
-  }
-
-  return undefined;
-}
-
 function staticObjectInvariant(expression: t.ObjectExpression, meta: Metadata) {
   const path = getPathOfNode(expression, meta.parentPath);
 
@@ -66,16 +58,20 @@ export const visitXcssPropPath = (path: NodePath<t.JSXOpeningElement>, meta: Met
   meta.state.transformCache.set(path, true);
   const jsxElementNode = path.parentPath.node as t.JSXElement;
 
-  const propPath = path.get('attributes').find((attr): attr is NodePath<t.JSXAttribute> => {
-    if (t.isJSXAttribute(attr.node) && `${attr.node.name.name}`.toLowerCase().endsWith('xcss')) {
-      return true;
-    }
+  const propIndex = path.node.attributes.findIndex(
+    (attr) => t.isJSXAttribute(attr) && String(attr.name.name).toLowerCase().endsWith('xcss')
+  );
+  if (propIndex === -1) {
+    return;
+  }
 
-    return false;
-  });
+  const propPath = path.get('attributes')[propIndex];
+  if (!propPath.isJSXAttribute()) {
+    return;
+  }
 
-  const container = getJsxAttributeExpressionContainer(propPath);
-  if (!propPath || !container || container.expression.type === 'JSXEmptyExpression') {
+  const container = propPath.node.value;
+  if (!t.isJSXExpressionContainer(container) || t.isJSXEmptyExpression(container.expression)) {
     // Nothing to do — bail out!
     return;
   }
