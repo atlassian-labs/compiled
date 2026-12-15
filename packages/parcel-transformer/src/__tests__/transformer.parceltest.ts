@@ -45,6 +45,8 @@ const getParcelInstance = (workingDir: string, sourceMap = false) => {
     outputFS,
     targets: {
       default: {
+        // Keep the output syntax stable as browser usage changes.
+        engines: { browsers: ['ie 11'] },
         distDir: join(workingDir, 'dist'),
         sourceMap: sourceMap,
       },
