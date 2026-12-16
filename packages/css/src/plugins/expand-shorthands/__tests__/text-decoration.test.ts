@@ -11,6 +11,12 @@ const transform = (css: TemplateStringsArray) => {
 };
 
 describe('text decoration property expander', () => {
+  it('should preserve unitless zero thickness', () => {
+    const result = transform`text-decoration: underline 0;`;
+
+    expect(result).toContain('text-decoration-thickness: 0;');
+  });
+
   it('should expand text decoration single', () => {
     const result = transform`
       text-decoration: underline;

@@ -13,7 +13,7 @@ const thicknessKeywords = ['auto', 'from-font'];
  */
 const isThickness = (node: Node): node is Numeric | Word | Func =>
   (node.type === 'word' && thicknessKeywords.includes(node.value)) ||
-  (node.type === 'numeric' && isWidth(node)) ||
+  (node.type === 'numeric' && (isWidth(node) || (node.unit === '' && Number(node.value) === 0))) ||
   node.type === 'func';
 
 /**

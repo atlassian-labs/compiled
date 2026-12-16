@@ -47,16 +47,16 @@ describe('place content property expander', () => {
           "
     `);
   });
-  it('should remove node when baseline position single', () => {
-    const result = transform`
-      place-content: first baseline;
-    `;
+  it.each(['baseline', 'first baseline', 'last baseline'])(
+    'should default justify-content to start for %s',
+    (value) => {
+      const result = postcss([expandShorthands()]).process(`place-content: ${value};`, {
+        from: undefined,
+      });
 
-    expect(result).toMatchInlineSnapshot(`
-      "
-          "
-    `);
-  });
+      expect(result.css).toBe(`align-content: ${value};justify-content: start;`);
+    }
+  );
 
   it('should expand place content baseline position double', () => {
     const result = transform`
