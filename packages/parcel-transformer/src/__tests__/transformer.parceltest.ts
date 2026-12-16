@@ -45,6 +45,8 @@ const getParcelInstance = (workingDir: string, sourceMap = false) => {
     outputFS,
     targets: {
       default: {
+        // Keep snapshot syntax stable as Parcel's default browser targets evolve.
+        engines: { browsers: ['ie 11'] },
         distDir: join(workingDir, 'dist'),
         sourceMap: sourceMap,
       },
@@ -63,6 +65,7 @@ it('transforms assets with babel plugin', async () => {
   );
 
   const code = await asset?.getCode();
+  expect(code).toContain('var _3');
   const appCode = code?.slice(code.indexOf('var _3'));
   expect(appCode).toMatchInlineSnapshot(`
     "var _3 = "._bfhkbf54{background-color:green}";

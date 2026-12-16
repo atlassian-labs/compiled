@@ -11,6 +11,31 @@ const transform = (css: TemplateStringsArray) => {
 };
 
 describe('text decoration property expander', () => {
+  it.each([
+    'color-mix(in srgb, red, blue)',
+    'light-dark(black, white)',
+    'oklch(60% 0.15 30)',
+    'color(display-p3 1 0 0)',
+    'hsl(120 100% 50%)',
+  ])('should classify %s as color rather than thickness', (color) => {
+    for (const thickness of ['', '2px', 'calc(1px + 0.1em)']) {
+      const result = postcss([expandShorthands()]).process(
+        `text-decoration: underline ${color} ${thickness};`,
+        { from: undefined }
+      );
+
+      expect(result.css).toContain(`text-decoration-color: ${color};`);
+      expect(result.css).toContain('text-decoration-line: underline;');
+      expect(result.css).toContain(`text-decoration-thickness: ${thickness || 'auto'};`);
+    }
+  });
+
+  it('should reset previously specified thickness when omitted from the shorthand', () => {
+    const result = transform`text-decoration-thickness: 3px; text-decoration: underline;`;
+
+    expect(result.trim()).toMatch(/text-decoration-thickness: auto;$/);
+  });
+
   it('should preserve unitless zero thickness', () => {
     const result = transform`text-decoration: underline 0;`;
 
@@ -27,6 +52,7 @@ describe('text decoration property expander', () => {
             text-decoration-color: currentColor;
             text-decoration-line: underline;
             text-decoration-style: solid;
+            text-decoration-thickness: auto;
           "
     `);
   });
@@ -41,6 +67,7 @@ describe('text decoration property expander', () => {
             text-decoration-color: currentColor;
             text-decoration-line: overline underline;
             text-decoration-style: solid;
+            text-decoration-thickness: auto;
           "
     `);
   });
@@ -66,6 +93,7 @@ describe('text decoration property expander', () => {
             text-decoration-color: red;
             text-decoration-line: underline;
             text-decoration-style: solid;
+            text-decoration-thickness: auto;
           "
     `);
   });
@@ -80,6 +108,7 @@ describe('text decoration property expander', () => {
             text-decoration-color: red;
             text-decoration-line: underline;
             text-decoration-style: wavy;
+            text-decoration-thickness: auto;
           "
     `);
   });
@@ -138,6 +167,7 @@ describe('text decoration property expander', () => {
             text-decoration-color: rgb(255, 0, 0);
             text-decoration-line: underline;
             text-decoration-style: solid;
+            text-decoration-thickness: auto;
           "
     `);
   });
@@ -152,6 +182,7 @@ describe('text decoration property expander', () => {
             text-decoration-color: green;
             text-decoration-line: line-through overline;
             text-decoration-style: double;
+            text-decoration-thickness: auto;
           "
     `);
   });

@@ -11,9 +11,9 @@ export const placeContent: ConversionFunction = (value) => {
   }
 
   const [alignContent, justifyContent] = values;
-  if (!justifyContent && alignContent.split(' ').some((word) => ['left', 'right'].includes(word))) {
-    // The spec says that if we use a single value and its invalid in one
-    // of the two longform properties it should be invalidated.
+  if (alignContent.split(' ').some((word) => ['left', 'right'].includes(word))) {
+    // left and right are invalid for align-content, even with explicit justification.
+    // Reject the whole shorthand so we don't leave a partially valid declaration.
     // See: https://developer.mozilla.org/en-US/docs/Web/CSS/place-content
     return [];
   }

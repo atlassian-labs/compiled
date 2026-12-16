@@ -5,6 +5,20 @@ import type { ChildNode, Node, Numeric, Word, Func } from 'postcss-values-parser
  */
 export const globalValues = ['inherit', 'initial', 'unset', 'revert', 'revert-layer'];
 
+// Modern color functions not recognized by postcss-values-parser's isColor flag.
+const colorFunctions = new Set([
+  'color',
+  'color-mix',
+  'lab',
+  'lch',
+  'oklab',
+  'oklch',
+  'hwb',
+  'light-dark',
+  'device-cmyk',
+  'contrast-color',
+]);
+
 /**
  * Returns `true` if the node is a color,
  * else `false`.
@@ -13,6 +27,7 @@ export const globalValues = ['inherit', 'initial', 'unset', 'revert', 'revert-la
  */
 export const isColor = (node: Node): boolean => {
   if ((node.type === 'word' || node.type === 'func') && node.isColor) return true;
+  if (node.type === 'func' && colorFunctions.has(node.name.toLowerCase())) return true;
 
   // https://drafts.csswg.org/css-color/#named-colors two special words aren't included in `isColor`
   return node.type === 'word' && ['transparent', 'currentcolor'].includes(node.value);

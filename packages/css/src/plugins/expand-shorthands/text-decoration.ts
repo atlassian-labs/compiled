@@ -68,6 +68,6 @@ export const textDecoration: ConversionFunction = (value) => {
     { prop: 'text-decoration-color', value: colorValue || 'currentColor' },
     { prop: 'text-decoration-line', value: resolvedLineValue },
     { prop: 'text-decoration-style', value: styleValue || 'solid' },
-    ...(thicknessValue ? [{ prop: 'text-decoration-thickness', value: thicknessValue }] : []),
+    { prop: 'text-decoration-thickness', value: thicknessValue || 'auto' },
   ];
 };

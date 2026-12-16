@@ -11,6 +11,28 @@ const transform = (css: TemplateStringsArray) => {
 };
 
 describe('place content property expander', () => {
+  it.each(['left center', 'right start', 'safe left center', 'unsafe right end'])(
+    'should reject the whole shorthand for invalid alignment in %s',
+    (value) => {
+      const result = postcss([expandShorthands()]).process(`place-content: ${value};`, {
+        from: undefined,
+      });
+
+      expect(result.css).toBe('');
+    }
+  );
+
+  it.each(['left', 'right', 'safe left', 'unsafe right'])(
+    'should allow %s as explicit justification',
+    (value) => {
+      const result = postcss([expandShorthands()]).process(`place-content: center ${value};`, {
+        from: undefined,
+      });
+
+      expect(result.css).toBe(`align-content: center;justify-content: ${value};`);
+    }
+  );
+
   it('should expand place content single', () => {
     const result = transform`
       place-content: center;
