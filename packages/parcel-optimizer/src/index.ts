@@ -4,6 +4,7 @@ import { join, basename } from 'path';
 import { sort } from '@compiled/css';
 import { hash } from '@compiled/utils';
 import { Optimizer } from '@parcel/plugin';
+import type { Bundle, BundleGraph, NamedBundle } from '@parcel/types';
 import posthtml from 'posthtml';
 import { insertAt } from 'posthtml-insert-at';
 
@@ -18,6 +19,15 @@ const configFiles = [
 
 // Keep this local to avoid expanding @compiled/css' public API for an optimizer-only concern.
 const NON_ATOMIC_CLASS_SELECTOR = '.cc-';
+
+type AssetWithRules = { filePath: string; rules: string[] };
+
+// Per-worker memos. HTML bundles in one build walk mostly the same child bundles and often
+// produce the same stylesheet. Bundle objects are stable within a bundle graph, so a new
+// graph starts with an empty cache.
+const childBundleRules = new WeakMap<Bundle, AssetWithRules[]>();
+const sortedStylesheets = new Map<string, string>();
+const SORTED_STYLESHEETS_MAX = 8;
 
 /**
  * Sort rules within a single asset: preserve non-atomic cssMapScoped rule
@@ -46,7 +56,7 @@ export const sortStyleRulesForDeterministicOutput = (styleRules: string[]): stri
  * and finally passed through @compiled/css sort() for semantic sorting.
  */
 export const buildDeterministicStylesheet = (
-  assets: { filePath: string; rules: string[] }[],
+  assets: AssetWithRules[],
   sortConfig: { sortAtRulesEnabled: boolean | undefined; sortShorthandEnabled: boolean | undefined }
 ): string => {
   const styleRules = new Set<string>();
@@ -59,7 +69,67 @@ export const buildDeterministicStylesheet = (
         styleRules.add(rule);
       }
     });
-  return sort(sortStyleRulesForDeterministicOutput(Array.from(styleRules)).join(''), sortConfig);
+  const stylesheet = sortStyleRulesForDeterministicOutput(Array.from(styleRules)).join('');
+  const key = `${sortConfig.sortAtRulesEnabled}:${sortConfig.sortShorthandEnabled}:${stylesheet}`;
+
+  const cached = sortedStylesheets.get(key);
+  if (cached !== undefined) {
+    // A hit moves the key to the newest position.
+    sortedStylesheets.delete(key);
+    sortedStylesheets.set(key, cached);
+    return cached;
+  }
+
+  const sorted = sort(stylesheet, sortConfig);
+  if (sortedStylesheets.size >= SORTED_STYLESHEETS_MAX) {
+    // Map keeps insertion order, so the first key is the least recently used.
+    sortedStylesheets.delete(sortedStylesheets.keys().next().value as string);
+  }
+  sortedStylesheets.set(key, sorted);
+
+  return sorted;
+};
+
+/**
+ * Collect the style rules of every asset in the bundles reachable from `bundle`.
+ * The rules of each child bundle are collected once per worker and reused.
+ */
+export const collectAssetsWithRules = (
+  bundleGraph: Pick<BundleGraph<NamedBundle>, 'traverseBundles'>,
+  bundle: Bundle
+): AssetWithRules[] => {
+  const assetsWithRules: AssetWithRules[] = [];
+
+  bundleGraph.traverseBundles((childBundle) => {
+    let childRules = childBundleRules.get(childBundle);
+
+    if (childRules === undefined) {
+      const collected: AssetWithRules[] = [];
+
+      childBundle.traverseAssets((asset) => {
+        const rules = asset.meta.styleRules;
+        if (rules == null) {
+          return;
+        }
+
+        assert(Array.isArray(rules));
+
+        collected.push({
+          filePath: asset.filePath,
+          rules: rules as string[],
+        });
+      });
+
+      childRules = collected;
+      childBundleRules.set(childBundle, childRules);
+    }
+
+    for (const entry of childRules) {
+      assetsWithRules.push(entry);
+    }
+  }, bundle);
+
+  return assetsWithRules;
 };
 
 export default new Optimizer<ParcelOptimizerOpts, unknown>({
@@ -90,23 +160,7 @@ export default new Optimizer<ParcelOptimizerOpts, unknown>({
     // Collect assets with their styleRules from the bundle graph.
     // bundleGraph traversal order is non-deterministic, so we collect first
     // and sort by filePath before concatenating.
-    const assetsWithRules: { filePath: string; rules: string[] }[] = [];
-
-    bundleGraph.traverseBundles((childBundle) => {
-      childBundle.traverseAssets((asset) => {
-        const rules = asset.meta.styleRules;
-        if (rules == null) {
-          return;
-        }
-
-        assert(Array.isArray(rules));
-
-        assetsWithRules.push({
-          filePath: asset.filePath,
-          rules: rules as string[],
-        });
-      });
-    }, bundle);
+    const assetsWithRules = collectAssetsWithRules(bundleGraph, bundle);
 
     if (assetsWithRules.length === 0) return { contents, map };
 
