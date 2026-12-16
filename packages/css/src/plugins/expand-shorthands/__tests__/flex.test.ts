@@ -84,6 +84,33 @@ describe('flex property expander', () => {
               "
       `);
     });
+    it('should expand flex single keyword basis', () => {
+      const result = transform`
+      flex: max-content;
+    `;
+
+      expect(result).toMatchInlineSnapshot(`
+        "
+              flex-grow: 1;
+              flex-shrink: 1;
+              flex-basis: max-content;
+            "
+      `);
+    });
+
+    it('should expand flex content basis', () => {
+      const result = transform`
+      flex: content;
+    `;
+
+      expect(result).toMatchInlineSnapshot(`
+        "
+              flex-grow: 1;
+              flex-shrink: 1;
+              flex-basis: content;
+            "
+      `);
+    });
   });
 
   describe('has two parameters', () => {
@@ -112,6 +139,33 @@ describe('flex property expander', () => {
                 flex-shrink: 1;
                 flex-basis: 20%;
               "
+      `);
+    });
+    it('should expand flex basis first double', () => {
+      const result = transform`
+      flex: 30px 2;
+    `;
+
+      expect(result).toMatchInlineSnapshot(`
+        "
+              flex-grow: 2;
+              flex-shrink: 1;
+              flex-basis: 30px;
+            "
+      `);
+    });
+
+    it('should treat leading unitless zero as flex grow', () => {
+      const result = transform`
+      flex: 0 2;
+    `;
+
+      expect(result).toMatchInlineSnapshot(`
+        "
+              flex-grow: 0;
+              flex-shrink: 2;
+              flex-basis: 0%;
+            "
       `);
     });
   });
@@ -172,6 +226,19 @@ describe('flex property expander', () => {
                   "
           `);
     });
+    it('should expand flex basis first triple', () => {
+      const result = transform`
+      flex: 30px 2 3;
+    `;
+
+      expect(result).toMatchInlineSnapshot(`
+        "
+              flex-grow: 2;
+              flex-shrink: 3;
+              flex-basis: 30px;
+            "
+      `);
+    });
   });
 
   describe('is invalid', () => {
@@ -227,6 +294,16 @@ describe('flex property expander', () => {
       expect(result).toMatchInlineSnapshot(`
           "
               "
+      `);
+    });
+    it('should remove decls for leading unitless zero triple', () => {
+      const result = transform`
+      flex: 0 1 2;
+    `;
+
+      expect(result).toMatchInlineSnapshot(`
+        "
+            "
       `);
     });
   });

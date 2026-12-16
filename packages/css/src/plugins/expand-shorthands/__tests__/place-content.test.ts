@@ -47,4 +47,64 @@ describe('place content property expander', () => {
           "
     `);
   });
+  it('should remove node when baseline position single', () => {
+    const result = transform`
+      place-content: first baseline;
+    `;
+
+    expect(result).toMatchInlineSnapshot(`
+      "
+          "
+    `);
+  });
+
+  it('should expand place content baseline position double', () => {
+    const result = transform`
+      place-content: last baseline center;
+    `;
+
+    expect(result).toMatchInlineSnapshot(`
+      "
+            align-content: last baseline;
+            justify-content: center;
+          "
+    `);
+  });
+
+  it('should expand place content overflow position single', () => {
+    const result = transform`
+      place-content: safe center;
+    `;
+
+    expect(result).toMatchInlineSnapshot(`
+      "
+            align-content: safe center;
+            justify-content: safe center;
+          "
+    `);
+  });
+
+  it('should expand place content overflow position double', () => {
+    const result = transform`
+      place-content: unsafe end safe start;
+    `;
+
+    expect(result).toMatchInlineSnapshot(`
+      "
+            align-content: unsafe end;
+            justify-content: safe start;
+          "
+    `);
+  });
+
+  it('should remove place content invalid triple', () => {
+    const result = transform`
+      place-content: center start end;
+    `;
+
+    expect(result).toMatchInlineSnapshot(`
+      "
+          "
+    `);
+  });
 });
