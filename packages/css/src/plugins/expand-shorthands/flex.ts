@@ -14,6 +14,12 @@ const isFlexBasis = (node: ChildNode): node is Numeric | Word | Func =>
   (node.type === 'numeric' && node.unit === '' && node.value === '0') ||
   isWidth(node);
 
+// A unitless zero that is not preceded by two flex factors is a flex factor,
+// so it can't be the leading flex basis.
+// https://drafts.csswg.org/css-flexbox-1/#flex-property
+const isLeadingFlexBasis = (node: ChildNode): node is Numeric | Word | Func =>
+  !isFlexNumber(node) && isFlexBasis(node);
+
 const getBasisWidth = (node: Numeric | Word | Func) =>
   node.type === 'numeric' && node.value === '0' && node.unit === ''
     ? flexBasisDefaultValue
@@ -63,7 +69,9 @@ export const flex: ConversionFunction = (value) => {
           // NOTE: This doesn't even take this `value`, simply omitting the `prop` key is the early exit
           return [{ value: left.value }];
         }
-      } else if (isFlexNumber(left)) {
+      }
+
+      if (isFlexNumber(left)) {
         // the value should map to `flex-grow`
         return [
           { prop: 'flex-grow', value: left.value },
@@ -98,6 +106,13 @@ export const flex: ConversionFunction = (value) => {
             { prop: 'flex-basis', value: getWidth(middle) },
           ];
         }
+      } else if (isLeadingFlexBasis(left) && isFlexNumber(middle)) {
+        // flex basis and flex grow
+        return [
+          { prop: 'flex-grow', value: middle.value },
+          { prop: 'flex-shrink', value: 1 },
+          { prop: 'flex-basis', value: getWidth(left) },
+        ];
       }
       break;
     }
@@ -109,6 +124,15 @@ export const flex: ConversionFunction = (value) => {
           { prop: 'flex-grow', value: left.value },
           { prop: 'flex-shrink', value: middle.value },
           { prop: 'flex-basis', value: getBasisWidth(right) },
+        ];
+      }
+
+      if (isLeadingFlexBasis(left) && isFlexNumber(middle) && isFlexNumber(right)) {
+        // flex basis, flex grow, and flex shrink
+        return [
+          { prop: 'flex-grow', value: middle.value },
+          { prop: 'flex-shrink', value: right.value },
+          { prop: 'flex-basis', value: getWidth(left) },
         ];
       }
       break;

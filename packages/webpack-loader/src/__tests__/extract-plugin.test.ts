@@ -176,6 +176,7 @@ describe('CompiledExtractPlugin', () => {
       ._00uqCY98eZ{text-decoration-color:currentColor}
       ._3xtjKNYbGa{text-decoration-line:none}
       ._0H9qDF6wH8{text-decoration-style:solid}
+      ._3INI5CIZbP{text-decoration-thickness:auto}
       ._1UtDYz98eZ{color:currentColor}
       "
     `);

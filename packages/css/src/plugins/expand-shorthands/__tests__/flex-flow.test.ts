@@ -106,4 +106,53 @@ describe('flex flow property expander', () => {
           "
     `);
   });
+  it('should expand flex-flow wrap-reverse single', () => {
+    const result = transform`
+      flex-flow: wrap-reverse;
+    `;
+
+    expect(result).toMatchInlineSnapshot(`
+      "
+            flex-direction: row;
+            flex-wrap: wrap-reverse;
+          "
+    `);
+  });
+
+  it('should expand flex-flow direction and wrap-reverse', () => {
+    const result = transform`
+      flex-flow: row wrap-reverse;
+    `;
+
+    expect(result).toMatchInlineSnapshot(`
+      "
+            flex-direction: row;
+            flex-wrap: wrap-reverse;
+          "
+    `);
+  });
+
+  it('should expand flex-flow wrap-reverse and direction', () => {
+    const result = transform`
+      flex-flow: wrap-reverse column;
+    `;
+
+    expect(result).toMatchInlineSnapshot(`
+      "
+            flex-direction: column;
+            flex-wrap: wrap-reverse;
+          "
+    `);
+  });
+
+  it('should remove flex-flow invalid reverse', () => {
+    const result = transform`
+      flex-flow: row reverse;
+    `;
+
+    expect(result).toMatchInlineSnapshot(`
+      "
+          "
+    `);
+  });
 });
