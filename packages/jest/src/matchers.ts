@@ -87,7 +87,7 @@ const getRules = (ast: CssStylesheetAST, filter: MatchFilter, className: string)
     if (media) {
       return onlyRules(findMediaRules(ast.stylesheet?.rules, media));
     }
-    return ast.stylesheet?.rules.filter((r) => (r.type = CssTypes.rule)); // omit media objects
+    return ast.stylesheet?.rules.filter((r) => r.type === CssTypes.rule); // omit media objects
   };
 
   const allRules = getAllRules();
