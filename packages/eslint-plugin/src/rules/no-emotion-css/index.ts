@@ -72,6 +72,11 @@ export const noEmotionCssRule: Rule.RuleModule = {
             },
             node: node.source,
             *fix(fixer) {
+              // A side-effect import has no binding to migrate. Report it without rewriting it.
+              if (!node.specifiers.length) {
+                return;
+              }
+
               const compiledNode = getCompiledNode(context);
               const specifiers =
                 node.specifiers[0].local.name === 'styled'
