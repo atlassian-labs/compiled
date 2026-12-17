@@ -10,10 +10,15 @@ export default defineConfig({
   plugins: [
     compiled({
       importReact: false, // Using automatic JSX runtime
+      extensions: ['.js', '.jsx', '.ts', '.tsx'],
+      transformerBabelPlugins: [['@babel/plugin-proposal-decorators', { legacy: true }]],
       extract: true, // Enable CSS extraction
       sortAtRules: true,
       sortShorthand: true,
     }),
     react(),
   ],
+  resolve: {
+    preserveSymlinks: true,
+  },
 });

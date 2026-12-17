@@ -5,6 +5,7 @@
   "type": "module",
   "scripts": {
     "build": "vite build",
+    "build:extract": "vite build --config vite.config.extract.ts",
     "dev": "vite",
     "preview": "vite preview"
   },
