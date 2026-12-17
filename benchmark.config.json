@@ -6,5 +6,6 @@
   },
   "testEnvironment": "node",
   "testMatch": ["**/__perf__/*.test.{ts,tsx}"],
+  "modulePathIgnorePatterns": ["<rootDir>/packages/.*/dist/.*__mocks__/"],
   "watchPlugins": ["jest-watch-typeahead/filename", "jest-watch-typeahead/testname"]
 }
