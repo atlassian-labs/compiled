@@ -46,6 +46,26 @@ describe('toHaveCompliedCss', () => {
     });
   });
 
+  it('matches multiple properties only on the requested target', () => {
+    const { getByText } = render(
+      <div css={{ color: 'blue', ':hover': { color: 'red', fontSize: 14 } }}>hello world</div>
+    );
+    const el = getByText('hello world');
+
+    expect(el).toHaveCompiledCss({ color: 'red', fontSize: '14px' }, { target: ':hover' });
+    expect(el).not.toHaveCompiledCss({ color: 'blue' }, { target: ':hover' });
+  });
+
+  it('does not match base properties when a media filter is supplied', () => {
+    const { getByText } = render(
+      <div css={{ color: 'blue', '@media print': { color: 'black' } }}>hello world</div>
+    );
+    const el = getByText('hello world');
+
+    expect(el).not.toHaveCompiledCss({ color: 'blue' }, { media: 'print' });
+    expect(el).toHaveCompiledCss({ color: 'black' }, { media: 'print' });
+  });
+
   it('should detect single missing styles', () => {
     const { getByText } = render(<div css={{ fontSize: '12px', color: 'blue' }}>hello world</div>);
 
@@ -189,6 +209,9 @@ describe('toHaveCompliedCss', () => {
     );
     const el = getByText('hello world');
     expect(el).toHaveCompiledCss('background-color', 'red', { media: 'screen', target: ':hover' });
+    expect(el).toHaveCompiledCss({ backgroundColor: 'red' }, { media: 'screen', target: ':hover' });
+    expect(el).not.toHaveCompiledCss({ backgroundColor: 'red' }, { media: 'screen' });
+    expect(el).not.toHaveCompiledCss({ backgroundColor: 'red' }, { target: ':hover' });
   });
 
   it('should match styles with media nested inside class', () => {

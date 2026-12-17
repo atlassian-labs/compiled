@@ -3,7 +3,9 @@ import { CssTypes, parse } from '@adobe/css-tools';
 
 import type { MatchFilter } from './types';
 
-type Arg = [{ [key: string]: string }, MatchFilter?];
+type MatchArgs =
+  | [properties: Record<string, string>, filter?: MatchFilter]
+  | [property: string, value: string, filter?: MatchFilter];
 
 /**
  * Configuring the babel plugin with `increaseSpecificity: true` will result in this being appended to the end of generated classes.
@@ -138,10 +140,12 @@ const findStylesInRules = (styles: string[], rules: CssAtRuleAST[] | undefined) 
 export function toHaveCompiledCss(
   this: jest.MatcherUtils,
   element: HTMLElement,
-  ...args: [Arg | string, string, MatchFilter?]
+  ...args: MatchArgs
 ): jest.CustomMatcherResult {
-  const [property, value, matchFilter = DEFAULT_MATCH_FILTER] = args;
-  const properties = typeof property === 'string' ? { [property]: value } : property;
+  const [property, valueOrFilter, filter] = args;
+  const properties = typeof property === 'string' ? { [property]: valueOrFilter } : property;
+  const matchFilter =
+    (typeof valueOrFilter === 'string' ? filter : valueOrFilter) ?? DEFAULT_MATCH_FILTER;
   const styleElements: HTMLStyleElement[] = [
     ...Array.from(document.body.querySelectorAll('style')),
     ...Array.from(document.head.querySelectorAll('style')),
