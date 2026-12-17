@@ -1,5 +1,5 @@
+import { render } from '@testing-library/react';
 import React from 'react';
-import { hydrateRoot } from 'react-dom/client';
 
 import { CC, CS } from '../runtime';
 
@@ -10,6 +10,10 @@ jest.mock('../runtime/is-server-environment', () => ({
 describe('server side hydrate', () => {
   beforeEach(() => {
     jest.spyOn(global.console, 'error');
+  });
+
+  afterEach(() => {
+    jest.restoreAllMocks();
   });
 
   const flushRuntimeModule = () => {
@@ -33,15 +37,21 @@ describe('server side hydrate', () => {
       `<style data-cmpld="true">.foo{color:blue}</style><div class="foo">hello world</div>`
     );
 
+    const serverNode = elem.querySelector('.foo');
+    const ref = React.createRef<HTMLDivElement>();
     flushRuntimeModule();
-    hydrateRoot(
-      elem,
+    render(
       <CC>
         <CS>{['.foo { color: blue; }', '.foo { color: blue; }']}</CS>
-        <div className="foo">hello world</div>
-      </CC>
+        <div ref={ref} className="foo">
+          hello world
+        </div>
+      </CC>,
+      { container: elem, hydrate: true }
     );
 
+    // A committed ref on the original node rules out a client-render fallback.
+    expect(ref.current).toBe(serverNode);
     expect(console.error).not.toHaveBeenCalled();
   });
 });
