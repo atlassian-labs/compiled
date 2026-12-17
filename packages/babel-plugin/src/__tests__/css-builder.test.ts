@@ -102,6 +102,51 @@ describe('css builder', () => {
     ]);
   });
 
+  it('preserves case-sensitive custom properties with runtime and interpolated values', () => {
+    const actual = transform(`
+      import '@compiled/react';
+      const Panel = ({ color, height }) => <div css={{
+        '--panelColor': color,
+        '--panelHeight': \`\${height}px\`,
+        backgroundColor: 'var(--panelColor)',
+        height: 'var(--panelHeight)',
+      }} />;
+    `);
+
+    expect(actual).toIncludeMultiple([
+      '--panelColor:var(--_',
+      '--panelHeight:var(--_',
+      'background-color:var(--panelColor)',
+      'height:var(--panelHeight)',
+    ]);
+  });
+
+  it('preserves custom property names in both branches of styled conditionals', () => {
+    const actual = transform(`
+      import { styled } from '@compiled/react';
+      const Panel = styled.div({
+        '--panelColor': props => props.active ? 'red' : 'blue',
+        '--panelSize': \`\${props => props.active ? 20 : 10}px\`,
+      });
+    `);
+
+    expect(actual).toIncludeMultiple([
+      '--panelColor:red',
+      '--panelColor:blue',
+      '--panelSize:20px',
+      '--panelSize:10px',
+    ]);
+  });
+
+  it('preserves custom property names when assigning keyframes', () => {
+    const actual = transform(`
+      import { keyframes } from '@compiled/react';
+      <div css={{ '--fadeIn': keyframes({ from: { opacity: 0 }, to: { opacity: 1 } }) }} />
+    `);
+
+    expect(actual).toInclude('--fadeIn:k');
+  });
+
   it('should keep nested unconditional css together', () => {
     const actual = transform(`
       import '@compiled/react';
