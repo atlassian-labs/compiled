@@ -210,6 +210,52 @@ describe('toHaveCompliedCss', () => {
     expect(el).toHaveCompiledCss('color', 'red', { media: '(min-width: 1px)' });
   });
 
+  it('should not throw when styles contain @container', () => {
+    const { getByText } = render(
+      <div
+        css={{
+          color: 'green',
+          '@media (min-width: 2px)': {
+            color: 'blue',
+            '@container (width > 400px)': {
+              color: 'red',
+            },
+          },
+        }}>
+        hello world
+      </div>
+    );
+    const el = getByText('hello world');
+    expect(el).toHaveCompiledCss('color', 'green');
+    expect(el).toHaveCompiledCss('color', 'blue', { media: '(min-width: 2px)' });
+    // styles inside the container query are not matched without narrowing to it
+    expect(el).not.toHaveCompiledCss('color', 'red');
+    expect(el).not.toHaveCompiledCss('color', 'red', { media: '(min-width: 2px)' });
+  });
+
+  it('should not throw when styles contain @starting-style', () => {
+    const { getByText } = render(
+      <div
+        css={{
+          opacity: 1,
+          '@media (min-width: 2px)': {
+            color: 'blue',
+            '@starting-style': {
+              opacity: 0,
+            },
+          },
+        }}>
+        hello world
+      </div>
+    );
+    const el = getByText('hello world');
+    expect(el).toHaveCompiledCss('opacity', '1');
+    expect(el).toHaveCompiledCss('color', 'blue', { media: '(min-width: 2px)' });
+    // styles inside @starting-style are not matched as regular styles
+    expect(el).not.toHaveCompiledCss('opacity', '0');
+    expect(el).not.toHaveCompiledCss('opacity', '0', { media: '(min-width: 2px)' });
+  });
+
   it('should match complicated direct ancestors', () => {
     const { getByText } = render(
       <div
