@@ -8,38 +8,24 @@ jest.mock('../runtime/is-server-environment', () => ({
 }));
 
 describe('server side hydrate', () => {
-  beforeEach(() => {
-    jest.spyOn(global.console, 'error');
-  });
-
   afterEach(() => {
     jest.restoreAllMocks();
+    document.head.querySelectorAll('style[data-cmpld]').forEach((style) => style.remove());
   });
 
-  const flushRuntimeModule = () => {
-    jest.resetModules();
-    // We need to force this module to re-instantiate because on the client
-    // when it does it will move all found SSRd style elements to the head.
-    require('../runtime/style-cache');
-  };
-
-  const appendHTML = (markup: string) => {
+  const hydrate = (markup: string) => {
     const elem = document.createElement('div');
     elem.innerHTML = markup;
     document.body.appendChild(elem);
-    return elem;
-  };
-
-  it('should not log any warnings when hydrating HTML', () => {
-    // It's notoriously hard to do both server and client rendering in this test.
-    // Instead of doing the server flow we hardcode the result instead.
-    const elem = appendHTML(
-      `<style data-cmpld="true">.foo{color:blue}</style><div class="foo">hello world</div>`
-    );
-
     const serverNode = elem.querySelector('.foo');
+    expect(serverNode).not.toBeNull();
+
+    // Client initialization moves marked SSR styles to the head before React hydrates.
+    jest.resetModules();
+    require('../runtime/style-cache');
+
     const ref = React.createRef<HTMLDivElement>();
-    flushRuntimeModule();
+    const onRecoverableError = jest.fn();
     render(
       <CC>
         <CS>{['.foo { color: blue; }', '.foo { color: blue; }']}</CS>
@@ -47,11 +33,32 @@ describe('server side hydrate', () => {
           hello world
         </div>
       </CC>,
-      { container: elem, hydrate: true }
+      { container: elem, hydrate: true, onRecoverableError }
     );
 
-    // A committed ref on the original node rules out a client-render fallback.
-    expect(ref.current).toBe(serverNode);
-    expect(console.error).not.toHaveBeenCalled();
+    return { serverNode, clientNode: ref.current, onRecoverableError };
+  };
+
+  it('reuses the server node without warnings when the Compiled style is moved', () => {
+    const errorSpy = jest.spyOn(console, 'error');
+    const { serverNode, clientNode, onRecoverableError } = hydrate(
+      '<style data-cmpld="true">.foo{color:blue}</style><div class="foo">hello world</div>'
+    );
+
+    expect(clientNode).toBe(serverNode);
+    expect(onRecoverableError).not.toHaveBeenCalled();
+    expect(errorSpy).not.toHaveBeenCalled();
+  });
+
+  it('falls back to client rendering when an unmarked style blocks hydration', () => {
+    // Without data-cmpld, React finds a style where it expects the div.
+    jest.spyOn(console, 'error').mockImplementation(() => {});
+    const { serverNode, clientNode, onRecoverableError } = hydrate(
+      '<style>.foo{color:blue}</style><div class="foo">hello world</div>'
+    );
+
+    expect(onRecoverableError).toHaveBeenCalled();
+    expect(clientNode).not.toBe(serverNode);
+    expect(clientNode?.textContent).toBe('hello world');
   });
 });
