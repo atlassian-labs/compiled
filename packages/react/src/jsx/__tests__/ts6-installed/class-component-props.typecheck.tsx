@@ -36,6 +36,7 @@ const select = (
     loadOptions={() => Promise.resolve({ options: [], hasMore: false })}
     filterableSearch={true}
     defaultOptions={[]}
+    css={{ color: 'red' }}
   />
 );
 
@@ -47,3 +48,6 @@ const intl = (
 
 void select;
 void intl;
+
+// @ts-expect-error The installed JSX runtime must still enforce required class props.
+<IntlProvider />;
