@@ -18,6 +18,32 @@ describe('toHaveCompliedCss', () => {
     expect(getByText('hello world')).toHaveCompiledCss('font-size', '12px');
   });
 
+  it('matches stylesheet rules on a DOM clone without React metadata', () => {
+    const { getByText } = render(
+      <div css={{ color: 'blue', ':hover': { color: 'red' } }}>hello world</div>
+    );
+    const clone = getByText('hello world').cloneNode(true);
+
+    expect(clone).toHaveCompiledCss('color', 'blue');
+    expect(clone).toHaveCompiledCss('color', 'red', { target: ':hover' });
+    expect(clone).not.toHaveCompiledCss('color', 'red');
+  });
+
+  it('matches static styles before React hydrates the element', () => {
+    const { getByText } = render(
+      <div
+        dangerouslySetInnerHTML={{
+          __html: '<style data-cmpld>.ssr{color:green}</style><span class="ssr">server</span>',
+        }}
+      />
+    );
+    const element = getByText('server');
+    Object.assign(element, { trackingId: 'server' });
+
+    expect(element).toHaveCompiledCss({ color: 'green' });
+    expect(element).not.toHaveCompiledCss('color', 'blue');
+  });
+
   it('should detect styles (SVG)', () => {
     const { getByText } = render(
       <svg
