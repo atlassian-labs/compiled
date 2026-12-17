@@ -168,9 +168,10 @@ export function toHaveCompiledCss(
     // This is a hack to get ahold of the styles.
     // Unfortunately JSDOM doesn't handle css variables properly
     // See: https://github.com/jsdom/jsdom/issues/1895
+    // Cloned and unhydrated nodes have no React props, but their stylesheet rules still apply.
     // eslint-disable-next-line @typescript-eslint/ban-ts-comment
     // @ts-ignore
-    const styles = element[Object.keys(element)[0]].memoizedProps.style;
+    const styles = element[Object.keys(element)[0]]?.memoizedProps?.style;
 
     if (styles && Object.keys(styles).length > 0) {
       Object.entries(styles).forEach(([key, value]: [string, any]) => {
