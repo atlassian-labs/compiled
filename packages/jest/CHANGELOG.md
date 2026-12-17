@@ -1,5 +1,12 @@
 # @compiled/jest
 
+## 0.12.1
+
+### Patch Changes
+
+- 47b4d89: Fix `toHaveCompiledCss` overwriting the type of every top-level rule in the parsed stylesheet instead of comparing it, and add regression tests for styles that contain `@container` and `@starting-style`.
+- 0b4bd01: Honor `target` and `media` filters when `toHaveCompiledCss` is called with an object of CSS properties.
+
 ## 0.12.0
 
 ### Minor Changes
