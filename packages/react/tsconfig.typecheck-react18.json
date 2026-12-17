@@ -1,6 +1,8 @@
 {
   "extends": "./tsconfig.options.json",
   "compilerOptions": {
+    "baseUrl": ".",
+    "rootDir": "..",
     "composite": false,
     "noEmit": true,
     "noUnusedLocals": false,
@@ -9,10 +11,10 @@
     "jsx": "react-jsx",
     "jsxImportSource": "@compiled/react",
     "typeRoots": ["../../node_modules/react18-types", "../../node_modules/@types"],
-    "types": ["jest"],
+    "types": ["jest", "node"],
     "paths": {
       "react": ["../../node_modules/react18-types"],
-      "react/jsx-runtime": ["../../node_modules/react18-types/jsx-runtime"],
+      "react/jsx-runtime": ["../../node_modules/react18-types/ts5.0/jsx-runtime"],
       "@compiled/react": ["./src/index.ts"],
       "@compiled/react/jsx-runtime": ["./src/jsx/jsx-runtime.ts"],
       "@compiled/react/jsx-dev-runtime": ["./src/jsx/jsx-dev-runtime.ts"],

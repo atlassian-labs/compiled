@@ -73,8 +73,8 @@
   ],
   "scripts": {
     "typecheck": "yarn typecheck:react18 && yarn typecheck:react19 && yarn typecheck:ts6 && yarn typecheck:ts6-installed",
-    "typecheck:react18": "tsc --noEmit --project tsconfig.typecheck-react18.json",
-    "typecheck:react19": "tsc --noEmit --project tsconfig.typecheck-react19.json",
+    "typecheck:react18": "node ../../node_modules/typescript/bin/tsc --noEmit --project tsconfig.typecheck-react18.json",
+    "typecheck:react19": "node ../../node_modules/typescript/bin/tsc --noEmit --project tsconfig.typecheck-react19.json",
     "typecheck:ts6": "node ../../node_modules/typescript6/bin/tsc --noEmit --project tsconfig.typecheck-ts6.json",
     "typecheck:ts6-installed": "bash src/jsx/__tests__/ts6-installed/typecheck.sh"
   },
