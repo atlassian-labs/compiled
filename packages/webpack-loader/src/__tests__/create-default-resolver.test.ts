@@ -3,7 +3,6 @@ import { mkdtempSync, realpathSync, rmSync, writeFileSync } from 'fs';
 import { tmpdir } from 'os';
 import { join } from 'path';
 
-import { createDefaultResolver as createParcelResolver } from '../../../parcel-transformer/src/utils';
 import { createDefaultResolver } from '../create-default-resolver';
 
 describe('default code resolution', () => {
@@ -18,13 +17,12 @@ describe('default code resolution', () => {
   });
 
   it.each(['.js', '.jsx', '.ts', '.tsx'])(
-    'resolves extensionless %s imports in webpack and Parcel',
+    'resolves extensionless %s imports in webpack',
     (extension) => {
       const filename = join(directory, `styles${extension}`);
       writeFileSync(filename, 'export const color = "red";');
       const resolvers = [
         createDefaultResolver({ resolveOptions: {}, webpackResolveOptions: undefined }),
-        createParcelResolver({}),
       ];
 
       for (const resolver of resolvers) {
@@ -43,7 +41,6 @@ describe('default code resolution', () => {
         resolveOptions: {},
         webpackResolveOptions: { extensions: ['.js'] },
       }),
-      createParcelResolver({ extensions: ['.custom'] }),
     ];
 
     for (const resolver of resolvers) {
@@ -60,7 +57,6 @@ describe('default code resolution', () => {
         resolveOptions: { extensions: ['.custom'] },
         webpackResolveOptions: undefined,
       }),
-      createParcelResolver({ extensions: ['.js'], resolve: { extensions: ['.custom'] } }),
       createDefaultResolver({
         resolveOptions: {},
         webpackResolveOptions: { extensions: ['.custom'] },

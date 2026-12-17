@@ -32,7 +32,7 @@ export interface ParcelTransformerOpts extends BabelPluginOpts {
   /**
    * @deprecated Override the default `resolve` used by @compiled/babel-plugin, which is used to statically evaluate import declarations
    */
-  resolve?: ResolveOptions;
+  resolve?: Omit<ResolveOptions, 'fileSystem'> & { fileSystem?: ResolveOptions['fileSystem'] };
 
   /**
    * Override the default @compiled/babel-plugin resolver, by providing a module path that exports a custom resolver
