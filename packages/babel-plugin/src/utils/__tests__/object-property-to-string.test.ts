@@ -178,15 +178,16 @@ describe('objectPropertyToString', () => {
       expect(actual).toBe(`${headerComponentSelector}, ${itemComponentSelector}`);
     });
 
-    it('throws error when has TSType expression', () => {
-      evaluateExpressionMock.mockReturnValue({
-        value: t.stringLiteral('name'),
-        meta: mockMeta,
-      });
+    it('rejects a type in place of a template expression', () => {
+      const key = t.templateLiteral(
+        [t.templateElement({ raw: 'key-' }), t.templateElement({ raw: '' }, true)],
+        [t.tsAnyKeyword()]
+      );
+      const property = t.objectProperty(key, t.stringLiteral('value'), true);
 
-      expect(() => {
-        transform('const obj = { [`key-${name: any}`]: "value"};');
-      }).toThrow();
+      expect(() => objectPropertyToString(property, mockMeta)).toThrow(
+        'TemplateLiteral has a type instead of a value'
+      );
     });
   });
 
@@ -203,7 +204,7 @@ describe('objectPropertyToString', () => {
     it('throws error when illegal string operator used', () => {
       expect(() => {
         transform('const obj = { ["illegal" * "op"]: "value"};');
-      }).toThrow();
+      }).toThrow('Cannot use * for string operation');
     });
   });
 
@@ -219,7 +220,7 @@ describe('objectPropertyToString', () => {
           const array = [];
           const obj = { [array]: "value" };
         `);
-      }).toThrow();
+      }).toThrow('ArrayExpression has no name');
     });
   });
 });
