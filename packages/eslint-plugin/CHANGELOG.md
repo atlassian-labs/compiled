@@ -1,5 +1,11 @@
 # @compiled/eslint-plugin
 
+## 0.20.3
+
+### Patch Changes
+
+- f243fca: Prevent `no-emotion-css` from crashing on `@emotion/styled` imports without bindings and `shorthand-property-sorting` from crashing on references to an empty `cssMap()` call.
+
 ## 0.20.2
 
 ### Patch Changes

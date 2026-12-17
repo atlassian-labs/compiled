@@ -1,5 +1,11 @@
 # @compiled/jest
 
+## 0.12.2
+
+### Patch Changes
+
+- b1cf6b4: Prevent `toHaveCompiledCss` from throwing when checking stylesheet rules on cloned or unhydrated DOM elements without React metadata.
+
 ## 0.12.1
 
 ### Patch Changes
