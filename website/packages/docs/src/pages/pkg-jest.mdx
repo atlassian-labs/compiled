@@ -42,7 +42,7 @@ expect(element).toHaveCompiledCss('color', 'red', {
 
 ### Pseudo selectors
 
-Narrows the assertion down to any valid pseudo selector.
+Use a target such as `:hover` to check styles on the generated class. The matcher throws if the target uses the CSS nesting selector `&`, as in `body &:hover`.
 
 ```tsx
 expect(element).toHaveCompiledCss('color', 'red', {

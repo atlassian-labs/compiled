@@ -160,6 +160,33 @@ describe('toHaveCompliedCss', () => {
     expect(el).not.toHaveCompiledCss('transform', 'scale(2)');
   });
 
+  it.each([false, true])('rejects nesting targets (negated: %s)', (negated) => {
+    const { getByText } = render(<div css={{ ':hover': { color: 'red' } }}>hello world</div>);
+    const el = getByText('hello world');
+    const assertion = negated ? expect(el).not : expect(el);
+
+    expect(el).toHaveCompiledCss('color', 'red', { target: ':hover' });
+    expect(() => assertion.toHaveCompiledCss('color', 'red', { target: 'body &:hover' })).toThrow(
+      'toHaveCompiledCss does not support the nesting selector "&" in target "body &:hover".'
+    );
+  });
+
+  it('accepts a literal ampersand in an attribute selector', () => {
+    const { getByText } = render(
+      <div>
+        <style>{'.example[data-name="a&b"]{color:red}'}</style>
+        <span className="example" data-name="a&b">
+          hello world
+        </span>
+      </div>
+    );
+
+    expect(getByText('hello world')).toHaveCompiledCss(
+      { color: 'red' },
+      { target: '[data-name="a&b"]' }
+    );
+  });
+
   it('should match styles with target', () => {
     const { getByText } = render(
       <div
