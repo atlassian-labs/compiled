@@ -1,5 +1,6 @@
 import type { CssAtRuleAST, CssStylesheetAST } from '@adobe/css-tools';
 import { CssTypes, parse } from '@adobe/css-tools';
+import selectorParser from 'postcss-selector-parser';
 
 import type { MatchFilter } from './types';
 
@@ -146,6 +147,17 @@ export function toHaveCompiledCss(
   const properties = typeof property === 'string' ? { [property]: valueOrFilter } : property;
   const matchFilter =
     (typeof valueOrFilter === 'string' ? filter : valueOrFilter) ?? DEFAULT_MATCH_FILTER;
+  const { target } = matchFilter;
+  if (target?.includes('&')) {
+    selectorParser()
+      .astSync(target)
+      .walkNesting(() => {
+        throw new Error(
+          `toHaveCompiledCss does not support the nesting selector "&" in target "${target}".`
+        );
+      });
+  }
+
   const styleElements: HTMLStyleElement[] = [
     ...Array.from(document.body.querySelectorAll('style')),
     ...Array.from(document.head.querySelectorAll('style')),
