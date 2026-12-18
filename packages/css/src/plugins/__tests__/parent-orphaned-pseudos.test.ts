@@ -150,4 +150,36 @@ describe('parent orphaned pseudos', () => {
           "
     `);
   });
+
+  it('should parent a leading pseudo that contains other pseudos', () => {
+    const actual = transform`
+      :has(:focus-visible), :not(:hover) {
+        display: block;
+      }
+    `;
+
+    expect(actual).toMatchInlineSnapshot(`
+      "
+            &:has(:focus-visible), &:not(:hover) {
+              display: block;
+            }
+          "
+    `);
+  });
+
+  it('should parent a leading pseudo that is followed by other pseudos', () => {
+    const actual = transform`
+      :hover span:focus, :hover:focus {
+        display: block;
+      }
+    `;
+
+    expect(actual).toMatchInlineSnapshot(`
+      "
+            &:hover span:focus, &:hover:focus {
+              display: block;
+            }
+          "
+    `);
+  });
 });
