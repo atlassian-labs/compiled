@@ -1,7 +1,11 @@
 import { sort } from '@compiled/css';
 import type { Bundle, BundleGraph, NamedBundle } from '@parcel/types';
 
-import { buildDeterministicStylesheet, collectAssetsWithRules } from '../index';
+import {
+  buildDeterministicStylesheet,
+  collectAssetsWithRules,
+  shouldCacheBundleRules,
+} from '../index';
 
 jest.mock('@compiled/css', () => {
   const actual = jest.requireActual('@compiled/css');
@@ -106,5 +110,76 @@ describe('collectAssetsWithRules', () => {
     const after = collectAssetsWithRules(bundleGraph, html.bundle);
     expect(after).toEqual([{ filePath: '/src/a.tsx', rules: ['._a{color:blue}'] }]);
     expect(buildDeterministicStylesheet(after, sortConfig)).toBe('._a{color:blue}');
+  });
+
+  it('traverses each child bundle once per worker when the cache is on', () => {
+    const childA = createBundle([
+      { filePath: '/src/a.tsx', meta: { styleRules: ['._a{color:red}'] } },
+    ]);
+    const childB = createBundle([
+      { filePath: '/src/b.tsx', meta: { styleRules: ['._b{color:red}'] } },
+    ]);
+    const html = createBundle([]);
+    const bundleGraph = createBundleGraph(new Map([[html.bundle, [childA.bundle, childB.bundle]]]));
+
+    const first = collectAssetsWithRules(bundleGraph, html.bundle, true);
+    const second = collectAssetsWithRules(bundleGraph, html.bundle, true);
+
+    expect(second).toEqual(first);
+    expect(first).toEqual([
+      { filePath: '/src/a.tsx', rules: ['._a{color:red}'] },
+      { filePath: '/src/b.tsx', rules: ['._b{color:red}'] },
+    ]);
+    expect(childA.traverseAssets).toHaveBeenCalledTimes(1);
+    expect(childB.traverseAssets).toHaveBeenCalledTimes(1);
+  });
+
+  it('traverses a different child bundle when the cache is on', () => {
+    const cached = createBundle([
+      { filePath: '/src/a.tsx', meta: { styleRules: ['._a{color:red}'] } },
+    ]);
+    const other = createBundle([
+      { filePath: '/src/b.tsx', meta: { styleRules: ['._b{color:red}'] } },
+    ]);
+    const html = createBundle([]);
+    const bundleGraph = createBundleGraph(
+      new Map([
+        [html.bundle, [cached.bundle]],
+        [other.bundle, [other.bundle]],
+      ])
+    );
+
+    collectAssetsWithRules(bundleGraph, html.bundle, true);
+
+    expect(collectAssetsWithRules(bundleGraph, other.bundle, true)).toEqual([
+      { filePath: '/src/b.tsx', rules: ['._b{color:red}'] },
+    ]);
+    expect(other.traverseAssets).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe('shouldCacheBundleRules', () => {
+  it('is false when the option is unset or false', () => {
+    expect(shouldCacheBundleRules({}, {})).toBe(false);
+    expect(shouldCacheBundleRules({ cacheBundleRules: false }, {})).toBe(false);
+  });
+
+  it('is false when HMR is on', () => {
+    expect(shouldCacheBundleRules({ cacheBundleRules: true }, { hmrOptions: {} })).toBe(false);
+  });
+
+  it('is false when the dev server is on', () => {
+    expect(
+      shouldCacheBundleRules({ cacheBundleRules: true }, { serveOptions: { port: 1234 } })
+    ).toBe(false);
+  });
+
+  it('is true for a one-shot build with the option on', () => {
+    expect(
+      shouldCacheBundleRules({ cacheBundleRules: true }, { hmrOptions: null, serveOptions: false })
+    ).toBe(true);
+    expect(shouldCacheBundleRules({ cacheBundleRules: true }, { hmrOptions: undefined })).toBe(
+      true
+    );
   });
 });

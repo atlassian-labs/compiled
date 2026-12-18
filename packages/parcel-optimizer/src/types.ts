@@ -17,4 +17,14 @@ export interface ParcelOptimizerOpts {
    * Defaults to `true`.
    */
   sortShorthand?: boolean;
+
+  /**
+   * Whether to cache the style rules of each child bundle for the life of the worker.
+   * HTML bundles in one build walk nearly the same child bundles, so large builds spend less time collecting rules.
+   * Only applies to one-shot builds: it is ignored when HMR or the dev server is on,
+   * as a rebuild can change a bundle's assets while keeping the same bundle object.
+   * Do not enable it for watch builds that run without HMR.
+   * Defaults to `false`.
+   */
+  cacheBundleRules?: boolean;
 }
