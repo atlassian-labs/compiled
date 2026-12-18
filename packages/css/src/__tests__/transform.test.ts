@@ -174,6 +174,20 @@ describe('#css-transform', () => {
       expect(actual.join('\n')).toMatchInlineSnapshot(`"._0b4tcXPFz6:nth-child(3){color:hotpink}"`);
     });
 
+    it('should parent a leading pseudo that contains or is followed by other pseudos', () => {
+      const { sheets: actual } = transformCss(`
+        :has(:focus-visible) { color: hotpink; }
+        :not(:hover) { color: hotpink; }
+        :hover span:focus { color: hotpink; }
+      `);
+
+      expect(actual.join('\n')).toMatchInlineSnapshot(`
+        "._085bGsPFz6:has(._085bGsPFz6:focus-visible){color:hotpink}
+        ._2Zi29tPFz6:not(._2Zi29tPFz6:hover){color:hotpink}
+        ._3HpyFZPFz6:hover span._3HpyFZPFz6:focus{color:hotpink}"
+      `);
+    });
+
     it('should parent overlapping psuedos', () => {
       const { sheets: actual } = transformCss(
         `
