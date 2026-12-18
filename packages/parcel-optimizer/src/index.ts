@@ -138,7 +138,9 @@ export const collectAssetsWithRules = (
       }
     }
 
-    assetsWithRules.push(...bundleRules);
+    for (const entry of bundleRules) {
+      assetsWithRules.push(entry);
+    }
   }, bundle);
 
   return assetsWithRules;
