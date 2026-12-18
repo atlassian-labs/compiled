@@ -16,6 +16,9 @@ const prependNestingTypeToSelector = (selector: selectorParser.Node) => {
  *
  * E.g: `.class { &:hover {} }` will become `.class:hover {}`
  *
+ * Only the leading pseudo of a selector is orphaned, so pseudos nested inside it
+ * (e.g. `:has(:focus-visible)`) or later in the selector (e.g. `:hover span:focus`) are left as-is.
+ *
  * Requires the use of Once over Rule else it runs into conflicts with the postcss-nested plugin
  */
 export const parentOrphanedPseudos = (): Plugin => {
@@ -31,8 +34,12 @@ export const parentOrphanedPseudos = (): Plugin => {
           }
 
           const parser = selectorParser((root) => {
-            root.walkPseudos((pseudoSelector) => {
-              prependNestingTypeToSelector(pseudoSelector);
+            root.each((complexSelector) => {
+              const leadingNode = complexSelector.first;
+
+              if (leadingNode?.type === 'pseudo') {
+                prependNestingTypeToSelector(leadingNode);
+              }
             });
           }).astSync(selector, { lossless: false });
 

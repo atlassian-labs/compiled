@@ -160,7 +160,7 @@ describe('parent orphaned pseudos', () => {
 
     expect(actual).toMatchInlineSnapshot(`
       "
-            &:has(&:focus-visible), &:not(&:hover) {
+            &:has(:focus-visible), &:not(:hover) {
               display: block;
             }
           "
@@ -176,7 +176,7 @@ describe('parent orphaned pseudos', () => {
 
     expect(actual).toMatchInlineSnapshot(`
       "
-            &:hover span&:focus, &:hover&:focus {
+            &:hover span:focus, &:hover:focus {
               display: block;
             }
           "

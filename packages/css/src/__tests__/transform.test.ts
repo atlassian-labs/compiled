@@ -180,11 +180,17 @@ describe('#css-transform', () => {
         :not(:hover) { color: hotpink; }
         :hover span:focus { color: hotpink; }
       `);
+      const { sheets: expected } = transformCss(`
+        &:has(:focus-visible) { color: hotpink; }
+        &:not(:hover) { color: hotpink; }
+        &:hover span:focus { color: hotpink; }
+      `);
 
+      expect(actual).toEqual(expected);
       expect(actual.join('\n')).toMatchInlineSnapshot(`
-        "._085bGsPFz6:has(._085bGsPFz6:focus-visible){color:hotpink}
-        ._2Zi29tPFz6:not(._2Zi29tPFz6:hover){color:hotpink}
-        ._3HpyFZPFz6:hover span._3HpyFZPFz6:focus{color:hotpink}"
+        "._2eBzucPFz6:has(:focus-visible){color:hotpink}
+        ._1Jw7QZPFz6:not(:hover){color:hotpink}
+        ._1CdcsoPFz6:hover span:focus{color:hotpink}"
       `);
     });
 
