@@ -34,6 +34,137 @@ describe('css map advanced functionality (at rules, selectors object)', () => {
     ]);
   });
 
+  describe('member expressions in computed keys', () => {
+    const getStylesOutput = (code: string) => transform(code).match(/const styles=.*$/s)?.[0];
+
+    it('should support member expressions that resolve to static strings', () => {
+      const expected = getStylesOutput(`
+        import { cssMap } from '@compiled/react';
+
+        const styles = cssMap({
+          root: {
+            padding: '2px',
+            '@media (min-width: 48rem)': { padding: '8px' },
+            '&:hover': { color: 'red' },
+            '@media': {
+              '(min-width: 64rem)': { color: 'blue' },
+            },
+            selectors: {
+              '& span': { color: 'green' },
+            },
+          },
+        });
+
+        ${EXAMPLE_USAGE}
+      `);
+      const actual = getStylesOutput(`
+        import { cssMap } from '@compiled/react';
+
+        const media = {
+          above: {
+            sm: '@media (min-width: 48rem)',
+            lg: '(min-width: 64rem)',
+          },
+        } as const;
+        const selectorKeys = { hover: '&:hover', span: '& span' };
+
+        const styles = cssMap({
+          root: {
+            padding: '2px',
+            [media.above.sm]: { padding: '8px' },
+            [selectorKeys.hover]: { color: 'red' },
+            '@media': {
+              [media.above.lg]: { color: 'blue' },
+            },
+            selectors: {
+              [selectorKeys.span]: { color: 'green' },
+            },
+          },
+        });
+
+        ${EXAMPLE_USAGE}
+      `);
+
+      expect(expected).toBeDefined();
+      expect(actual).toBe(expected);
+    });
+
+    it('should support member expressions of imported objects', () => {
+      const actual = transform(
+        `
+        import { cssMap } from '@compiled/react';
+        import { media } from '../../__fixtures__/mixins/objects';
+
+        const styles = cssMap({
+          root: {
+            padding: '2px',
+            [media.above.sm]: { padding: '8px' },
+          },
+        });
+
+        ${EXAMPLE_USAGE}
+      `,
+        { filename: __filename }
+      );
+
+      expect(actual).toInclude(
+        '@media (min-width:48rem){._34ApswJg58{padding-top:8px}._0NZneVJg58{padding-right:8px}._0jj4l6Jg58{padding-bottom:8px}._4af1G0Jg58{padding-left:8px}}'
+      );
+    });
+
+    it('should error if a member expression resolves to a selector without ampersand at front', () => {
+      expect(() => {
+        transform(`
+          import { cssMap } from '@compiled/react';
+
+          const selectorKeys = { hover: ':hover' };
+
+          const styles = cssMap({
+            root: {
+              [selectorKeys.hover]: { color: 'red' },
+            },
+          });
+        `);
+      }).toThrow(ErrorMessages.USE_SELECTORS_WITH_AMPERSAND);
+    });
+
+    it('should error if a member expression cannot be statically evaluated', () => {
+      expect(() => {
+        transform(`
+          import { cssMap } from '@compiled/react';
+
+          const getSelectorKeys = () => window.selectorKeys;
+          const selectorKeys = getSelectorKeys();
+
+          const styles = cssMap({
+            root: {
+              [selectorKeys.hover]: { color: 'red' },
+            },
+          });
+        `);
+      }).toThrow(ErrorMessages.STATIC_PROPERTY_KEY);
+    });
+
+    it.each([`['&' + ':hover']`, '[`&:${pseudo}`]'])(
+      'should still error for other computed key expressions: %s',
+      (key) => {
+        expect(() => {
+          transform(`
+            import { cssMap } from '@compiled/react';
+
+            const pseudo = 'hover';
+
+            const styles = cssMap({
+              root: {
+                ${key}: { color: 'red' },
+              },
+            });
+          `);
+        }).toThrow(ErrorMessages.STATIC_PROPERTY_KEY);
+      }
+    );
+  });
+
   it('should parse a mix of at rules and the selectors object', () => {
     const actual = transform(`
       import { cssMap } from '@compiled/react';

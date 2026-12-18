@@ -73,3 +73,9 @@ export const cssPropertyNames = {
     level2: 'color',
   },
 };
+
+export const media = {
+  above: {
+    sm: '@media (min-width: 48rem)',
+  },
+};

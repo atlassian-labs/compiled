@@ -12,6 +12,28 @@ import {
   objectKeyIsLiteralValue,
   isPlainSelector,
 } from '../utils/css-map';
+import { evaluateExpression } from '../utils/evaluate-expression';
+
+/**
+ * Statically evaluates a computed member expression key, such as `[media.above.sm]`,
+ * so that it can be processed in the same way as a string key.
+ *
+ * Returns the property unchanged when the key cannot be evaluated to a string.
+ */
+const resolveComputedPropertyKey = (
+  property: t.ObjectProperty,
+  meta: Metadata
+): t.ObjectProperty => {
+  if (!property.computed || !t.isMemberExpression(property.key)) {
+    return property;
+  }
+
+  const { value } = evaluateExpression(property.key, meta);
+
+  return t.isStringLiteral(value)
+    ? { ...property, key: t.stringLiteral(value.value), computed: false }
+    : property;
+};
 
 function* collapseAtRule(atRuleBlock: t.ObjectProperty, atRuleType: string, meta: Metadata) {
   if (!t.isObjectExpression(atRuleBlock.value)) {
@@ -22,12 +44,13 @@ function* collapseAtRule(atRuleBlock: t.ObjectProperty, atRuleType: string, meta
     );
   }
 
-  for (const atRule of atRuleBlock.value.properties) {
-    errorIfNotValidObjectProperty(atRule, meta);
+  for (const originalAtRule of atRuleBlock.value.properties) {
+    errorIfNotValidObjectProperty(originalAtRule, meta);
+    const atRule = resolveComputedPropertyKey(originalAtRule, meta);
     if (!objectKeyIsLiteralValue(atRule.key)) {
       throw buildCodeFrameError(
         createErrorMessage(ErrorMessages.STATIC_PROPERTY_KEY),
-        atRule.key,
+        originalAtRule.key,
         meta.parentPath
       );
     }
@@ -114,10 +137,11 @@ export const mergeExtendedSelectorsIntoProperties = (
   const mergedProperties: t.ObjectProperty[] = [];
   const addedSelectors: Set<string> = new Set();
 
-  for (const property of [...variantStyles.properties, ...extendedSelectors]) {
+  for (const originalProperty of [...variantStyles.properties, ...extendedSelectors]) {
     // Covered by @compiled/eslint-plugin rule already,
     // this is just to make the type checker happy
-    errorIfNotValidObjectProperty(property, meta);
+    errorIfNotValidObjectProperty(originalProperty, meta);
+    const property = resolveComputedPropertyKey(originalProperty, meta);
     // Extract property.key into its own variable so we can do
     // type checking on it
     const propertyKey = property.key;
@@ -125,7 +149,7 @@ export const mergeExtendedSelectorsIntoProperties = (
     if (!objectKeyIsLiteralValue(propertyKey)) {
       throw buildCodeFrameError(
         createErrorMessage(ErrorMessages.STATIC_PROPERTY_KEY),
-        property.key,
+        originalProperty.key,
         meta.parentPath
       );
     }
@@ -133,7 +157,7 @@ export const mergeExtendedSelectorsIntoProperties = (
     if (isPlainSelector(getKeyValue(propertyKey))) {
       throw buildCodeFrameError(
         createErrorMessage(ErrorMessages.USE_SELECTORS_WITH_AMPERSAND),
-        property.key,
+        originalProperty.key,
         meta.parentPath
       );
     }
@@ -150,7 +174,7 @@ export const mergeExtendedSelectorsIntoProperties = (
         if (addedSelectors.has(atRuleName)) {
           throw buildCodeFrameError(
             createErrorMessage(ErrorMessages.DUPLICATE_AT_RULE),
-            property.key,
+            originalProperty.key,
             meta.parentPath
           );
         }
@@ -169,7 +193,7 @@ export const mergeExtendedSelectorsIntoProperties = (
         if (isDuplicateSelector) {
           throw buildCodeFrameError(
             createErrorMessage(ErrorMessages.DUPLICATE_SELECTOR),
-            property.key,
+            originalProperty.key,
             meta.parentPath
           );
         } else {
