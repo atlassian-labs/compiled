@@ -43,11 +43,11 @@ const Component = ({ variant }) => <div css={borderStyleMap[variant]} />;
 
 ## Keys must be static strings
 
-Note that the keys of cssMap must be plain strings - object keys passed into `cssMap` function cannot be a function, a template string, etc.:
+Note that the keys of cssMap must be plain strings - object keys passed into `cssMap` function cannot be a function, a template string, etc. Computed keys that reference a static string through a member expression, such as `[media.above.sm]`, are also supported:
 
 ```jsx
 import { cssMap } from '@compiled/react';
-import { functionCall } from './util';
+import { functionCall, media } from './util';
 
 const variable = 'my';
 
@@ -56,6 +56,7 @@ const borderStyleMap = cssMap({
     // Valid
     color: 'yellow',
     '&::before': { color: 'yellow' },
+    [media.above.sm]: { color: 'yellow' },
 
     // Invalid
     [functionCall()]: { color: 'yellow' },
