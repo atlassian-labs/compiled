@@ -291,6 +291,66 @@ describe('styled component behaviour', () => {
     ]);
   });
 
+  it('should keep an arrow function with multiple return statements dynamic', () => {
+    const actual = transform(`
+      import { styled } from '@compiled/react';
+
+      const ListItem = styled.li({
+        boxShadow: (props) => {
+          if (props.isSelected) {
+            return '0 0 0 1px magenta';
+          }
+
+          return '0 0 0 1px green';
+        },
+      });
+    `);
+
+    expect(actual).not.toInclude('{box-shadow:0 0 0 1px magenta}');
+    expect(actual).toIncludeMultiple([
+      '{box-shadow:var(--_poqsqv)}',
+      `"--_poqsqv":ix((()=>{if(__cmplp.isSelected){return'0 0 0 1px magenta';}return'0 0 0 1px green';})())`,
+    ]);
+  });
+
+  it('should keep an arrow function with a conditional return statement dynamic', () => {
+    const actual = transform(`
+      import { styled } from '@compiled/react';
+
+      const ListItem = styled.li({
+        boxShadow: (props) => {
+          if (props.isSelected) {
+            return '0 0 0 1px magenta';
+          }
+        },
+      });
+    `);
+
+    expect(actual).not.toInclude('{box-shadow:0 0 0 1px magenta}');
+    expect(actual).toInclude(`ix((()=>{if(__cmplp.isSelected){return'0 0 0 1px magenta';}})())`);
+  });
+
+  it('should ignore return statements of nested functions when evaluating a function', () => {
+    const actual = transform(`
+      import { styled } from '@compiled/react';
+
+      const getColor = () => {
+        const getFallbackColor = function () {
+          return 'blue';
+        };
+
+        return 'red';
+      };
+
+      const ListItem = styled.li({
+        color: getColor(),
+      });
+    `);
+
+    expect(actual).toInclude('{color:red}');
+    expect(actual).not.toInclude('{color:blue}');
+  });
+
   it('should collect args as styles', () => {
     const actual = transform(`
       import { styled } from '@compiled/react';

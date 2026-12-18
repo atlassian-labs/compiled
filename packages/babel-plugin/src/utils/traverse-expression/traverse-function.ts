@@ -12,6 +12,10 @@ import type { EvaluateExpression } from '../types';
  * `const size = () => 10` or `const size = function() { return 10; }` or `function size() { return 10; }`,
  * passing the `size` identifier to this function would return `10` (it will recursively evaluate).
  *
+ * A function with a block body is only evaluated when it has a single, unconditional return
+ * statement. Functions that can return different values, e.g. `(props) => { if (props.a) { return 'a'; } return 'b'; }`,
+ * are not evaluated so that they are kept as dynamic values.
+ *
  * @param expression Expression we want to interrogate.
  * @param meta {Metadata} Useful metadata that can be used during the transformation
  */
@@ -24,18 +28,26 @@ export const traverseFunction = (
   let updatedMeta: Metadata = meta;
 
   if (t.isBlockStatement(expression.body)) {
+    const returnStatements: t.ReturnStatement[] = [];
+
     traverse(expression.body, {
       noScope: true,
+      Function(path) {
+        // Return statements in nested functions don't return from this function
+        path.skip();
+      },
       ReturnStatement(path) {
-        const { argument } = path.node;
-
-        if (argument) {
-          ({ value, meta: updatedMeta } = evaluateExpression(argument, meta));
-        }
-
-        path.stop();
+        returnStatements.push(path.node);
       },
     });
+
+    const [returnStatement] = returnStatements;
+    const hasSingleUnconditionalReturn =
+      returnStatements.length === 1 && expression.body.body.includes(returnStatement);
+
+    if (hasSingleUnconditionalReturn && returnStatement.argument) {
+      ({ value, meta: updatedMeta } = evaluateExpression(returnStatement.argument, meta));
+    }
   } else {
     ({ value, meta: updatedMeta } = evaluateExpression(expression.body, meta));
   }
