@@ -22,10 +22,8 @@ const NON_ATOMIC_CLASS_SELECTOR = '.cc-';
 
 type AssetWithRules = { filePath: string; rules: string[] };
 
-// Per-worker memos. HTML bundles in one build walk mostly the same child bundles and often
-// produce the same stylesheet. Bundle objects are stable within a bundle graph, so a new
-// graph starts with an empty cache.
-const childBundleRules = new WeakMap<Bundle, AssetWithRules[]>();
+// Per-worker memo keyed by stylesheet content. HTML bundles in one build often produce the
+// same stylesheet.
 const sortedStylesheets = new Map<string, string>();
 const SORTED_STYLESHEETS_MAX = 8;
 
@@ -92,7 +90,7 @@ export const buildDeterministicStylesheet = (
 
 /**
  * Collect the style rules of every asset in the bundles reachable from `bundle`.
- * The rules of each child bundle are collected once per worker and reused.
+ * Assets are read on every call, as a rebuild can change them while keeping the bundle objects.
  */
 export const collectAssetsWithRules = (
   bundleGraph: Pick<BundleGraph<NamedBundle>, 'traverseBundles'>,
@@ -101,32 +99,19 @@ export const collectAssetsWithRules = (
   const assetsWithRules: AssetWithRules[] = [];
 
   bundleGraph.traverseBundles((childBundle) => {
-    let childRules = childBundleRules.get(childBundle);
+    childBundle.traverseAssets((asset) => {
+      const rules = asset.meta.styleRules;
+      if (rules == null) {
+        return;
+      }
 
-    if (childRules === undefined) {
-      const collected: AssetWithRules[] = [];
+      assert(Array.isArray(rules));
 
-      childBundle.traverseAssets((asset) => {
-        const rules = asset.meta.styleRules;
-        if (rules == null) {
-          return;
-        }
-
-        assert(Array.isArray(rules));
-
-        collected.push({
-          filePath: asset.filePath,
-          rules: rules as string[],
-        });
+      assetsWithRules.push({
+        filePath: asset.filePath,
+        rules: rules as string[],
       });
-
-      childRules = collected;
-      childBundleRules.set(childBundle, childRules);
-    }
-
-    for (const entry of childRules) {
-      assetsWithRules.push(entry);
-    }
+    });
   }, bundle);
 
   return assetsWithRules;

@@ -91,31 +91,20 @@ describe('collectAssetsWithRules', () => {
     ]);
   });
 
-  it('traverses a child bundle shared by two HTML bundles once', () => {
-    const shared = createBundle([
-      { filePath: '/src/shared.tsx', meta: { styleRules: ['._s{color:red}'] } },
-    ]);
-    const onlyFirst = createBundle([
-      { filePath: '/src/first.tsx', meta: { styleRules: ['._f{color:blue}'] } },
-    ]);
-    const firstHtml = createBundle([]);
-    const secondHtml = createBundle([]);
-    const bundleGraph = createBundleGraph(
-      new Map([
-        [firstHtml.bundle, [shared.bundle, onlyFirst.bundle]],
-        [secondHtml.bundle, [shared.bundle]],
-      ])
-    );
+  it('returns the current rules when a rebuild changes the assets of the same bundle', () => {
+    const assets = [{ filePath: '/src/a.tsx', meta: { styleRules: ['._a{color:red}'] } }];
+    const child = createBundle(assets);
+    const html = createBundle([]);
+    const bundleGraph = createBundleGraph(new Map([[html.bundle, [child.bundle]]]));
 
-    expect(collectAssetsWithRules(bundleGraph, firstHtml.bundle)).toEqual([
-      { filePath: '/src/shared.tsx', rules: ['._s{color:red}'] },
-      { filePath: '/src/first.tsx', rules: ['._f{color:blue}'] },
-    ]);
-    expect(collectAssetsWithRules(bundleGraph, secondHtml.bundle)).toEqual([
-      { filePath: '/src/shared.tsx', rules: ['._s{color:red}'] },
-    ]);
+    const before = collectAssetsWithRules(bundleGraph, html.bundle);
+    expect(buildDeterministicStylesheet(before, sortConfig)).toBe('._a{color:red}');
 
-    expect(shared.traverseAssets).toHaveBeenCalledTimes(1);
-    expect(onlyFirst.traverseAssets).toHaveBeenCalledTimes(1);
+    // A watch rebuild keeps the bundle objects and replaces their assets.
+    assets[0] = { filePath: '/src/a.tsx', meta: { styleRules: ['._a{color:blue}'] } };
+
+    const after = collectAssetsWithRules(bundleGraph, html.bundle);
+    expect(after).toEqual([{ filePath: '/src/a.tsx', rules: ['._a{color:blue}'] }]);
+    expect(buildDeterministicStylesheet(after, sortConfig)).toBe('._a{color:blue}');
   });
 });
