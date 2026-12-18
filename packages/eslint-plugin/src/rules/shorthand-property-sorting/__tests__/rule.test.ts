@@ -7,6 +7,14 @@ const includedImports = ['@compiled/react', '@atlaskit/css'] as const;
 
 tester.run('shorthand-property-sorting', shorthandFirst, {
   valid: includedImports.flatMap((imp) => [
+    {
+      name: `ignore a cssMap call with no argument (${imp})`,
+      code: outdent`
+        import { cssMap } from '${imp}';
+        const styles = cssMap();
+        const element = <div css={styles.root} />;
+      `,
+    },
     ...['satisfies string', 'as string', 'as const satisfies string'].map((assertion) => ({
       name: `inline ${assertion} in styled callback (${imp})`,
       code: outdent`
@@ -454,6 +462,15 @@ tester.run('shorthand-property-sorting', shorthandFirst, {
   ]),
 
   invalid: includedImports.flatMap((imp) => [
+    {
+      name: `check other styles alongside an incomplete cssMap (${imp})`,
+      code: outdent`
+        import { css, cssMap } from '${imp}';
+        const styles = cssMap();
+        const element = <div css={[styles.root, css({ paddingTop: 4, padding: 8 })]} />;
+      `,
+      errors: [{ messageId: 'shorthand-first' }, { messageId: 'shorthand-first' }],
+    },
     //
     // incorrect property ordering with two shorthand properties
     //

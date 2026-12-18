@@ -3,18 +3,21 @@ import * as t from '@babel/types';
 
 import { transform } from '../test-utils';
 
-function getBindingImports(code: string, name: string): t.ImportDeclaration[] {
+function getImports(code: string): t.ImportDeclaration[] {
   const ast = parseSync(code, {
     babelrc: false,
     configFile: false,
     parserOpts: { plugins: ['typescript', 'jsx'] },
   });
   if (!ast) throw new Error('Expected transformed module');
-  return ast.program.body.flatMap((node) =>
-    t.isImportDeclaration(node) &&
+  return ast.program.body.filter((node): node is t.ImportDeclaration =>
+    t.isImportDeclaration(node)
+  );
+}
+
+function getBindingImports(code: string, name: string): t.ImportDeclaration[] {
+  return getImports(code).filter((node) =>
     node.specifiers.some((specifier) => specifier.local.name === name)
-      ? [node]
-      : []
   );
 }
 
@@ -154,7 +157,7 @@ describe('import specifiers', () => {
       <div css={{}} />
     `);
 
-    expect(actual).not.toInclude(`'@compiled/react'`);
+    expect(getImports(actual).map((node) => node.source.value)).not.toContain('@compiled/react');
   });
 
   it('should remove react primary entrypoint if no named imports found', () => {
@@ -164,7 +167,7 @@ describe('import specifiers', () => {
       <div css={{}} />
     `);
 
-    expect(actual).not.toInclude(`'@compiled/react'`);
+    expect(getImports(actual).map((node) => node.source.value)).not.toContain('@compiled/react');
   });
 
   it('should add react import if missing', () => {
