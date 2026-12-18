@@ -102,6 +102,51 @@ describe('css builder', () => {
     ]);
   });
 
+  it('should preserve custom property name casing for dynamic values with css prop', () => {
+    const actual = transform(`
+      import { keyframes } from '@compiled/react';
+
+      const fadeOut = keyframes({ from: { opacity: 1 }, to: { opacity: 0 } });
+
+      export const Panel = ({ color, width }) => (
+        <div css={{
+          '--panelColor': color,
+          '--panelWidth': \`\${width}px\`,
+          '--panelAnimation': fadeOut,
+        }} />
+      );
+    `);
+
+    expect(actual).toMatch(/--panelColor:var\(--_\w+\)/);
+    expect(actual).toMatch(/--panelWidth:var\(--_\w+\)/);
+    expect(actual).toMatch(/--panelAnimation:k\w+/);
+    expect(actual).not.toInclude('--panel-');
+  });
+
+  it('should preserve custom property name casing for dynamic values with styled function', () => {
+    const actual = transform(`
+      import { styled } from '@compiled/react';
+
+      const Panel = styled.div({
+        '--panelColor': (props) => props.color,
+        '--panelHeight': (props) => props.isTall ? '600px' : '300px',
+        '--panelWidth': (props) => \`\${props.isWide ? 400 : 280}px\`,
+        '--panelGap': \`\${(props) => props.isSpaced ? 16 : 8}px\`,
+      });
+    `);
+
+    expect(actual).toMatch(/--panelColor:var\(--_\w+\)/);
+    expect(actual).toIncludeMultiple([
+      '--panelHeight:600px',
+      '--panelHeight:300px',
+      '--panelWidth:400px',
+      '--panelWidth:280px',
+      '--panelGap:16px',
+      '--panelGap:8px',
+    ]);
+    expect(actual).not.toInclude('--panel-');
+  });
+
   it('should keep nested unconditional css together', () => {
     const actual = transform(`
       import '@compiled/react';
