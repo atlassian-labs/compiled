@@ -222,6 +222,60 @@ const getBinding = (referenceName: string, meta: Metadata): Binding | undefined 
   return undefined;
 };
 
+/**
+ * Returns whether the value behind an export can be treated as a constant.
+ *
+ * Babel marks import bindings as non-constant from 7.29.16 onwards, because an ES import is a
+ * live binding. Whether an imported value can be statically evaluated instead depends on the
+ * binding it was exported from, e.g. `export const x = 1` is constant while
+ * `export let x = 1; x = 2;` is not.
+ *
+ * Exports without a local binding to consult, such as re-exports from another module or a
+ * default export of an expression, are treated as constant. Re-exports are checked again when
+ * the import in the other module is resolved.
+ *
+ * @param exportPath Path of the export declaration the value was found in
+ * @param exportName Name the value is exported as
+ */
+const isExportedValueConstant = (exportPath: NodePath, exportName: string): boolean => {
+  let localName: string | undefined;
+
+  if (exportPath.isExportNamedDeclaration()) {
+    const { declaration, source, specifiers } = exportPath.node;
+
+    if (source) {
+      return true;
+    }
+
+    if (declaration) {
+      localName = exportName;
+    } else {
+      const specifier = specifiers.find(
+        (node): node is t.ExportSpecifier =>
+          t.isExportSpecifier(node) &&
+          (t.isIdentifier(node.exported, { name: exportName }) ||
+            t.isStringLiteral(node.exported, { value: exportName }))
+      );
+
+      localName = specifier?.local.name;
+    }
+  } else if (
+    exportPath.isExportDefaultDeclaration() &&
+    t.isIdentifier(exportPath.node.declaration)
+  ) {
+    localName = exportPath.node.declaration.name;
+  }
+
+  const localBinding = localName ? exportPath.scope.getBinding(localName) : undefined;
+
+  // An import that is exported again is checked when that import is resolved
+  if (!localBinding || localBinding.kind === 'module') {
+    return true;
+  }
+
+  return localBinding.constant;
+};
+
 const getModuleImportSource = (path: Binding['path']): string => {
   if (path.parentPath?.isImportDeclaration()) {
     return path.parentPath.node.source.value;
@@ -323,8 +377,11 @@ export const resolveBinding = (
 
     let foundNode: t.Node | undefined = undefined;
     let foundParentPath: NodePath | undefined = undefined;
+    // Name of the export the binding resolves to, used to check whether its value is constant
+    let resolvedExportName: string | undefined = undefined;
 
     if (binding.path.isImportDefaultSpecifier()) {
+      resolvedExportName = 'default';
       ({ foundNode, foundParentPath } = meta.state.cache.load({
         namespace: 'find-default-export-module-node',
         cacheKey: modulePath,
@@ -340,6 +397,7 @@ export const resolveBinding = (
     } else if (binding.path.isImportSpecifier()) {
       const { imported } = binding.path.node;
       const exportName = t.isIdentifier(imported) ? imported.name : imported.value;
+      resolvedExportName = exportName;
 
       ({ foundNode, foundParentPath } = meta.state.cache.load({
         namespace: 'find-named-export-module-node',
@@ -375,6 +433,7 @@ export const resolveBinding = (
           ? exportedSpecifier.node.local.name
           : referenceName;
       const isDefaultExport = exportName === 'default';
+      resolvedExportName = exportName;
 
       ({ foundNode, foundParentPath } = meta.state.cache.load({
         namespace: isDefaultExport
@@ -399,7 +458,10 @@ export const resolveBinding = (
     }
 
     return {
-      constant: binding.constant,
+      constant:
+        resolvedExportName === undefined
+          ? binding.constant
+          : isExportedValueConstant(foundParentPath, resolvedExportName),
       node: foundNode,
       path: foundParentPath,
       source: 'import',

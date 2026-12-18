@@ -1,5 +1,9 @@
 import { join } from 'path';
 
+import type { PluginObj } from '@babel/core';
+import { transformSync } from '@babel/core';
+
+import babelPlugin from '../babel-plugin';
 import type { TransformOptions } from '../test-utils';
 import { transform as transformCode } from '../test-utils';
 
@@ -639,6 +643,147 @@ describe('module traversal', () => {
       `);
 
       expect(actual).toInclude('{color:blue}');
+    });
+  });
+
+  describe('reassigned exports', () => {
+    it('should not inline a named export that its module reassigns', () => {
+      const actual = transform(`
+        import '@compiled/react';
+        import { reassignedColor } from '../__fixtures__/mixins/reassigned';
+
+        <div css={{ color: reassignedColor }} />
+      `);
+
+      expect(actual).not.toInclude('{color:red}');
+      expect(actual).toInclude('ix(reassignedColor)');
+    });
+
+    it('should not inline an export specifier that its module reassigns', () => {
+      const actual = transform(`
+        import '@compiled/react';
+        import { reassignedSpecifier } from '../__fixtures__/mixins/reassigned';
+
+        <div css={{ color: reassignedSpecifier }} />
+      `);
+
+      expect(actual).not.toInclude('{color:red}');
+      expect(actual).toInclude('ix(reassignedSpecifier)');
+    });
+
+    it('should not inline a default export that its module reassigns', () => {
+      const actual = transform(`
+        import '@compiled/react';
+        import reassignedDefault from '../__fixtures__/mixins/reassigned';
+
+        <div css={{ color: reassignedDefault }} />
+      `);
+
+      expect(actual).not.toInclude('{color:red}');
+      expect(actual).toInclude('ix(reassignedDefault)');
+    });
+  });
+
+  describe('when babel reports import bindings as non-constant', () => {
+    // @babel/traverse 7.29.16 and later mark import bindings as non-constant, as ES imports are
+    // live bindings. Applied before the Compiled plugin so this holds whichever version is installed.
+    const markImportBindingsNonConstant = (): PluginObj => ({
+      visitor: {
+        Program(path) {
+          Object.values(path.scope.bindings).forEach((binding) => {
+            if (binding.kind === 'module' && !binding.path.isImportNamespaceSpecifier()) {
+              binding.constant = false;
+            }
+          });
+        },
+      },
+    });
+
+    const transformWithLiveImports = (code: string): string =>
+      transformSync(code, {
+        babelrc: false,
+        configFile: false,
+        filename: join(__dirname, 'module-traversal.js'),
+        plugins: [markImportBindingsNonConstant, babelPlugin],
+      })?.code ?? '';
+
+    it('should inline a named import of a const export', () => {
+      const actual = transformWithLiveImports(`
+        import '@compiled/react';
+        import { primary } from '../__fixtures__/mixins/simple';
+
+        <div css={{ color: primary }} />
+      `);
+
+      expect(actual).toInclude('{color:red}');
+    });
+
+    it('should inline a named import of an export specifier', () => {
+      const actual = transformWithLiveImports(`
+        import '@compiled/react';
+        import { danger } from '../__fixtures__/mixins/objects';
+
+        <div css={{ color: danger }} />
+      `);
+
+      expect(actual).toInclude('{color:blue}');
+    });
+
+    it('should inline a default import', () => {
+      const actual = transformWithLiveImports(`
+        import '@compiled/react';
+        import color from '../__fixtures__/mixins/simple';
+
+        <div css={{ color }} />
+      `);
+
+      expect(actual).toInclude('{color:red}');
+    });
+
+    it('should inline an import re-exported from another module', () => {
+      const actual = transformWithLiveImports(`
+        import '@compiled/react';
+        import { secondary } from '../__fixtures__/mixins/reexport';
+
+        <div css={{ color: secondary }} />
+      `);
+
+      expect(actual).toInclude('{color:pink}');
+    });
+
+    it('should inline a member expression of an imported object in cssMap', () => {
+      const actual = transformWithLiveImports(`
+        import { cssMap } from '@compiled/react';
+        import { colors } from '../__fixtures__/mixins/objects';
+
+        const styles = cssMap({ root: { color: colors.primary } });
+
+        <div css={styles.root} />
+      `);
+
+      expect(actual).toInclude('{color:red}');
+    });
+
+    it('should inline a mixin called from an import', () => {
+      const actual = transformWithLiveImports(`
+        import '@compiled/react';
+        import { colorMixin } from '../__fixtures__/mixins/objects';
+
+        <div css={{ ...colorMixin() }} />
+      `);
+
+      expect(actual).toIncludeMultiple(['{color:red}', '{background-color:pink}']);
+    });
+
+    it('should not inline a named export that its module reassigns', () => {
+      const actual = transformWithLiveImports(`
+        import '@compiled/react';
+        import { reassignedColor } from '../__fixtures__/mixins/reassigned';
+
+        <div css={{ color: reassignedColor }} />
+      `);
+
+      expect(actual).not.toInclude('{color:red}');
     });
   });
 });
