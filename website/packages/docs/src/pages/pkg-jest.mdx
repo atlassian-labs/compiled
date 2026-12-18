@@ -42,7 +42,7 @@ expect(element).toHaveCompiledCss('color', 'red', {
 
 ### Pseudo selectors
 
-Use a target such as `:hover` to check styles on the generated class. The matcher throws if the target uses the CSS nesting selector `&`, as in `body &:hover`.
+Use a target such as `:hover` to check styles on the generated class. A single top-level `&` represents the element. With `target: 'section > &:hover'`, the element must be a direct child of a `section`. The matcher looks for the hover declaration in either the class rule or the rule scoped to that context. The test does not need to simulate hovering.
 
 ```tsx
 expect(element).toHaveCompiledCss('color', 'red', {

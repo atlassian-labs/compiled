@@ -160,16 +160,40 @@ describe('toHaveCompliedCss', () => {
     expect(el).not.toHaveCompiledCss('transform', 'scale(2)');
   });
 
-  it.each([false, true])('rejects nesting targets (negated: %s)', (negated) => {
-    const { getByText } = render(<div css={{ ':hover': { color: 'red' } }}>hello world</div>);
+  it('matches a hover rule when the element satisfies the nesting target context', () => {
+    const { getByText } = render(<div css={{ '&:hover': { color: 'red' } }}>hello world</div>);
     const el = getByText('hello world');
-    const assertion = negated ? expect(el).not : expect(el);
 
-    expect(el).toHaveCompiledCss('color', 'red', { target: ':hover' });
-    expect(() => assertion.toHaveCompiledCss('color', 'red', { target: 'body &:hover' })).toThrow(
-      'toHaveCompiledCss does not support the nesting selector "&" in target "body &:hover".'
-    );
+    expect(el).toHaveCompiledCss('color', 'red', { target: 'body &:hover' });
+    expect(el).toHaveCompiledCss({ color: 'red' }, { target: '&:hover' });
+    expect(el).not.toHaveCompiledCss('color', 'red', { target: 'aside &:hover' });
+    expect(el).not.toHaveCompiledCss('color', 'red', { target: 'body > &:hover' });
+    expect(el).not.toHaveCompiledCss('color', 'red', { target: '& :hover' });
+    expect(el).not.toHaveCompiledCss('color', 'blue', { target: 'body &:hover' });
   });
+
+  it('matches an explicitly scoped rule inside its ancestor', () => {
+    const { getByText } = render(
+      <section>
+        <div css={{ 'section > &:hover': { color: 'blue' } }}>inside</div>
+      </section>
+    );
+    const el = getByText('inside');
+    const target = 'section > &:hover';
+
+    expect(el).toHaveCompiledCss('color', 'blue', { target });
+    expect(el.cloneNode(true)).not.toHaveCompiledCss('color', 'blue', { target });
+  });
+
+  it.each(['& + &', ':is(&)', '&:hover, &:focus'])(
+    'reports an unsupported nesting target even in a negated assertion: %s',
+    (target) => {
+      const el = document.createElement('div');
+      expect(() => expect(el).not.toHaveCompiledCss('color', 'red', { target })).toThrow(
+        'Expected one top-level nesting selector'
+      );
+    }
+  );
 
   it('accepts a literal ampersand in an attribute selector', () => {
     const { getByText } = render(

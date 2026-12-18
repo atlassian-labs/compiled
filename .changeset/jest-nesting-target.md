@@ -2,4 +2,4 @@
 '@compiled/jest': patch
 ---
 
-Report an unsupported nesting selector when a `toHaveCompiledCss` target uses `&`. This also prevents negated assertions from passing on unsupported targets.
+Support a single top-level nesting selector in `toHaveCompiledCss` targets. For example, `body &:hover` checks the element's hover styles when it is inside the document body.
