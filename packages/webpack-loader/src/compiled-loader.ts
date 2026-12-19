@@ -192,6 +192,7 @@ export default async function compiledLoader(
             resolver: options.resolver
               ? options.resolver
               : createDefaultResolver({
+                  extensions: options.extensions,
                   resolveOptions: resolve,
                   webpackResolveOptions: this._compilation?.options.resolve,
                 }),
