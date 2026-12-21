@@ -321,7 +321,7 @@ const parseCssMap = (
   }
 
   const objectExpression = node.arguments[0];
-  if (objectExpression.type !== 'ObjectExpression') {
+  if (objectExpression?.type !== 'ObjectExpression') {
     return [];
   }
 

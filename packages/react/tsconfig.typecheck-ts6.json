@@ -22,5 +22,8 @@
     },
     "skipLibCheck": true
   },
-  "include": ["src/jsx/__tests__/jsx-local-namespace-types.test.tsx"]
+  "include": [
+    "src/jsx/__tests__/jsx-local-namespace-types.test.tsx",
+    "src/xcss-prop/__tests__/cx.typecheck.ts"
+  ]
 }

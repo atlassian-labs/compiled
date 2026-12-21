@@ -18,6 +18,32 @@ describe('toHaveCompliedCss', () => {
     expect(getByText('hello world')).toHaveCompiledCss('font-size', '12px');
   });
 
+  it('matches stylesheet rules on a DOM clone without React metadata', () => {
+    const { getByText } = render(
+      <div css={{ color: 'blue', ':hover': { color: 'red' } }}>hello world</div>
+    );
+    const clone = getByText('hello world').cloneNode(true);
+
+    expect(clone).toHaveCompiledCss('color', 'blue');
+    expect(clone).toHaveCompiledCss('color', 'red', { target: ':hover' });
+    expect(clone).not.toHaveCompiledCss('color', 'red');
+  });
+
+  it('matches static styles before React hydrates the element', () => {
+    const { getByText } = render(
+      <div
+        dangerouslySetInnerHTML={{
+          __html: '<style data-cmpld>.ssr{color:green}</style><span class="ssr">server</span>',
+        }}
+      />
+    );
+    const element = getByText('server');
+    Object.assign(element, { trackingId: 'server' });
+
+    expect(element).toHaveCompiledCss({ color: 'green' });
+    expect(element).not.toHaveCompiledCss('color', 'blue');
+  });
+
   it('should detect styles (SVG)', () => {
     const { getByText } = render(
       <svg
@@ -44,6 +70,26 @@ describe('toHaveCompliedCss', () => {
       fontSize: '12px',
       color: 'blue',
     });
+  });
+
+  it('matches multiple properties only on the requested target', () => {
+    const { getByText } = render(
+      <div css={{ color: 'blue', ':hover': { color: 'red', fontSize: 14 } }}>hello world</div>
+    );
+    const el = getByText('hello world');
+
+    expect(el).toHaveCompiledCss({ color: 'red', fontSize: '14px' }, { target: ':hover' });
+    expect(el).not.toHaveCompiledCss({ color: 'blue' }, { target: ':hover' });
+  });
+
+  it('does not match base properties when a media filter is supplied', () => {
+    const { getByText } = render(
+      <div css={{ color: 'blue', '@media print': { color: 'black' } }}>hello world</div>
+    );
+    const el = getByText('hello world');
+
+    expect(el).not.toHaveCompiledCss({ color: 'blue' }, { media: 'print' });
+    expect(el).toHaveCompiledCss({ color: 'black' }, { media: 'print' });
   });
 
   it('should detect single missing styles', () => {
@@ -189,6 +235,9 @@ describe('toHaveCompliedCss', () => {
     );
     const el = getByText('hello world');
     expect(el).toHaveCompiledCss('background-color', 'red', { media: 'screen', target: ':hover' });
+    expect(el).toHaveCompiledCss({ backgroundColor: 'red' }, { media: 'screen', target: ':hover' });
+    expect(el).not.toHaveCompiledCss({ backgroundColor: 'red' }, { media: 'screen' });
+    expect(el).not.toHaveCompiledCss({ backgroundColor: 'red' }, { target: ':hover' });
   });
 
   it('should match styles with media nested inside class', () => {
@@ -208,6 +257,52 @@ describe('toHaveCompliedCss', () => {
     const el = getByText('hello world');
     expect(el).toHaveCompiledCss('color', 'blue', { media: '(min-width: 2px)' });
     expect(el).toHaveCompiledCss('color', 'red', { media: '(min-width: 1px)' });
+  });
+
+  it('should not throw when styles contain @container', () => {
+    const { getByText } = render(
+      <div
+        css={{
+          color: 'green',
+          '@media (min-width: 2px)': {
+            color: 'blue',
+            '@container (width > 400px)': {
+              color: 'red',
+            },
+          },
+        }}>
+        hello world
+      </div>
+    );
+    const el = getByText('hello world');
+    expect(el).toHaveCompiledCss('color', 'green');
+    expect(el).toHaveCompiledCss('color', 'blue', { media: '(min-width: 2px)' });
+    // styles inside the container query are not matched without narrowing to it
+    expect(el).not.toHaveCompiledCss('color', 'red');
+    expect(el).not.toHaveCompiledCss('color', 'red', { media: '(min-width: 2px)' });
+  });
+
+  it('should not throw when styles contain @starting-style', () => {
+    const { getByText } = render(
+      <div
+        css={{
+          opacity: 1,
+          '@media (min-width: 2px)': {
+            color: 'blue',
+            '@starting-style': {
+              opacity: 0,
+            },
+          },
+        }}>
+        hello world
+      </div>
+    );
+    const el = getByText('hello world');
+    expect(el).toHaveCompiledCss('opacity', '1');
+    expect(el).toHaveCompiledCss('color', 'blue', { media: '(min-width: 2px)' });
+    // styles inside @starting-style are not matched as regular styles
+    expect(el).not.toHaveCompiledCss('opacity', '0');
+    expect(el).not.toHaveCompiledCss('opacity', '0', { media: '(min-width: 2px)' });
   });
 
   it('should match complicated direct ancestors', () => {

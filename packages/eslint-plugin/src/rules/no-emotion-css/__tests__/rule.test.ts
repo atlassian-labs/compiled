@@ -13,6 +13,16 @@ tester.run('no-emotion-css', noEmotionCssRule, {
   ],
   invalid: [
     {
+      code: `import '@emotion/styled';`,
+      output: null,
+      errors: [{ messageId: 'noEmotionCSS' }],
+    },
+    {
+      code: `import { css } from '@compiled/react';\nimport {} from '@emotion/styled';`,
+      output: null,
+      errors: [{ messageId: 'noEmotionCSS' }],
+    },
+    {
       code: `/** @jsxImportSource @emotion/react */`,
       output: `/** @jsxImportSource @compiled/react */`,
       errors: [{ messageId: 'noEmotionCSS' }],

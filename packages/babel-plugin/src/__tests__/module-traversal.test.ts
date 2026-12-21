@@ -374,6 +374,7 @@ describe('module traversal', () => {
   });
 
   describe('should call onIncludedFiles with the filepath', () => {
+    const mixinsDir = join(__dirname, '..', '__fixtures__', 'mixins');
     let onIncludedFiles: Mock;
 
     beforeEach(() => {
@@ -395,11 +396,7 @@ describe('module traversal', () => {
       transform(code, { onIncludedFiles });
 
       expect(onIncludedFiles).toHaveBeenCalledTimes(1);
-      expect(onIncludedFiles).toHaveBeenCalledWith([
-        expect.stringContaining(
-          'compiled/packages/babel-plugin/src/__fixtures__/mixins/objects.js'
-        ),
-      ]);
+      expect(onIncludedFiles).toHaveBeenCalledWith([join(mixinsDir, 'objects.js')]);
     });
 
     it('when using a CSS property', () => {
@@ -415,9 +412,7 @@ describe('module traversal', () => {
       transform(code, { onIncludedFiles });
 
       expect(onIncludedFiles).toHaveBeenCalledTimes(1);
-      expect(onIncludedFiles).toHaveBeenCalledWith([
-        expect.stringContaining('compiled/packages/babel-plugin/src/__fixtures__/mixins/simple.js'),
-      ]);
+      expect(onIncludedFiles).toHaveBeenCalledWith([join(mixinsDir, 'simple.js')]);
     });
 
     it('when using CSS template literal', () => {
@@ -433,9 +428,7 @@ describe('module traversal', () => {
       transform(code, { onIncludedFiles });
 
       expect(onIncludedFiles).toHaveBeenCalledTimes(1);
-      expect(onIncludedFiles).toHaveBeenCalledWith([
-        expect.stringContaining('compiled/packages/babel-plugin/src/__fixtures__/mixins/simple.js'),
-      ]);
+      expect(onIncludedFiles).toHaveBeenCalledWith([join(mixinsDir, 'simple.js')]);
     });
   });
 
