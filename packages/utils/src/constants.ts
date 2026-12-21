@@ -9,3 +9,5 @@ export const COMPILED_IMPORT = '@compiled/react';
  * Eg. for the `jsx` pragma, for `css` function, etc.
  */
 export const DEFAULT_IMPORT_SOURCES = [COMPILED_IMPORT, '@atlaskit/css'];
+
+export const DEFAULT_CODE_EXTENSIONS = ['.js', '.jsx', '.ts', '.tsx'];

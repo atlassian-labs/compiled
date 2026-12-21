@@ -62,7 +62,7 @@ If set, the value of `extensions` will be used in two places:
 2. This is also passed to `@compiled/babel-plugin` under the hood.
 
 - Type: `string[]`
-- Default: none, but note that `enhanced-resolver` and `@compiled/babel-plugin` have their own different defaults when the `extensions` option is not set.
+- Default: `['.js', '.jsx', '.ts', '.tsx']`, shared by the default resolver and Babel plugin. An explicit `resolve.extensions` overrides this option for resolution.
 
 #### extract
 
