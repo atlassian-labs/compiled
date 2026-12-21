@@ -21,6 +21,15 @@ type XCSSValue<
     : never;
 };
 
+// Share one XCSSValue across pseudos without overrides. Otherwise checking a wide
+// prop against cx's constraint compares every CSS property again for each pseudo.
+// Keep the original key if the schema itself defines the empty fallback key.
+type SchemaPseudo<TSchema, Q extends CSSPseudos> = Q extends AllCSSPseudoClasses
+  ? Extract<Q | '', keyof TSchema> extends never
+    ? ''
+    : Q
+  : '';
+
 type XCSSPseudo<
   TAllowedProperties extends keyof StrictCSSProperties,
   TAllowedPseudos extends CSSPseudos,
@@ -29,7 +38,7 @@ type XCSSPseudo<
 > = {
   [Q in CSSPseudos]?: Q extends TAllowedPseudos
     ? MarkAsRequired<
-        XCSSValue<TAllowedProperties, TSchema, Q extends AllCSSPseudoClasses ? Q : ''>,
+        XCSSValue<TAllowedProperties, TSchema, SchemaPseudo<TSchema, Q>>,
         TRequiredProperties['requiredProperties']
       >
     : never;

@@ -9,7 +9,7 @@ import { globalValues } from './utils';
 export const flexFlow: ConversionFunction = (value) => {
   const [left, right] = value.nodes;
   const directionValues = [...globalValues, 'row', 'row-reverse', 'column', 'column-reverse'];
-  const wrapValues = [...globalValues, 'nowrap', 'wrap', 'reverse'];
+  const wrapValues = [...globalValues, 'nowrap', 'wrap', 'wrap-reverse'];
   let directionValue = '';
   let wrapValue = '';
 

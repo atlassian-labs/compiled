@@ -3,23 +3,25 @@ import React from 'react';
 import type { ComponentType } from 'react';
 
 import { getAllCssText, getStyleCssTexts } from '../../__tests__/utils/css-text';
+import * as serverEnvironment from '../is-server-environment';
 import StyleWithContainer from '../style';
 import { StyleContainerProvider } from '../style-container';
-import type * as StyleContainerModule from '../style-container';
 
 jest.mock('../is-server-environment', () => ({
+  __esModule: true,
   isServerEnvironment: () => false,
 }));
 
 describe('<Style />', () => {
-  let consoleErrorSpy: jest.SpyInstance;
+  const originalNodeEnv = process.env.NODE_ENV;
 
   beforeEach(() => {
-    consoleErrorSpy = jest.spyOn(console, 'error').mockImplementation(() => {});
+    jest.spyOn(console, 'error').mockImplementation(() => {});
   });
 
   afterEach(() => {
-    consoleErrorSpy.mockRestore();
+    process.env.NODE_ENV = originalNodeEnv;
+    jest.restoreAllMocks();
     document.head.innerHTML = '';
   });
 
@@ -555,21 +557,14 @@ describe('<Style />', () => {
     });
 
     it('should warn in dev when used in a server environment', () => {
-      jest.resetModules();
-      jest.doMock('../is-server-environment', () => ({
-        isServerEnvironment: () => true,
-      }));
-
-      // Re-require to pick up the new mock
-      const { StyleContainerProvider: ServerStyleContainerProvider } =
-        jest.requireActual<typeof StyleContainerModule>('../style-container');
-
+      process.env.NODE_ENV = 'development';
+      jest.spyOn(serverEnvironment, 'isServerEnvironment').mockReturnValue(true);
       const warnSpy = jest.spyOn(console, 'warn').mockImplementation(() => {});
 
       const { container: renderContainer } = render(
-        <ServerStyleContainerProvider container={container} cacheKey="test">
+        <StyleContainerProvider container={container} cacheKey="test">
           <div />
-        </ServerStyleContainerProvider>
+        </StyleContainerProvider>
       );
 
       expect(warnSpy).toHaveBeenCalledWith(
@@ -579,9 +574,6 @@ describe('<Style />', () => {
       );
       // Children should still be rendered
       expect(renderContainer.querySelector('div')).not.toBeNull();
-
-      warnSpy.mockRestore();
-      jest.resetModules();
     });
   });
 });
