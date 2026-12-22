@@ -92,6 +92,17 @@ export const buildDeterministicStylesheet = (
 };
 
 /**
+ * Names the extracted stylesheet `<prefix>.<content hash>.css`.
+ * The prefix is `cssFileNamePrefix` when set, else the HTML bundle's name.
+ */
+export const getCssFileName = (
+  bundleDisplayName: string,
+  stylesheet: string,
+  cssFileNamePrefix?: string
+): string =>
+  (cssFileNamePrefix || basename(bundleDisplayName, '.html')) + '.' + hash(stylesheet) + '.css';
+
+/**
  * The bundle rules cache applies to one-shot builds only. With HMR or the dev server on,
  * a rebuild can change a bundle's assets while keeping the same bundle object.
  */
@@ -210,7 +221,7 @@ export default new Optimizer<ParcelOptimizerOpts, unknown>({
         await outputFS.mkdirp(distDir);
       }
 
-      const cssFileName = basename(bundle.displayName, '.html') + '.' + hash(stylesheet) + '.css';
+      const cssFileName = getCssFileName(bundle.displayName, stylesheet, config.cssFileNamePrefix);
 
       await outputFS.writeFile(
         join(distDir, cssFileName),

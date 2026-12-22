@@ -27,4 +27,12 @@ export interface ParcelOptimizerOpts {
    * Defaults to `false`.
    */
   cacheBundleRules?: boolean;
+
+  /**
+   * Prefix for the name of the extracted stylesheet, which is `<prefix>.<content hash>.css`.
+   * With a fixed prefix, HTML bundles that produce the same stylesheet share one file.
+   * Only applies when `inlineCss` is `false`.
+   * Defaults to the name of the HTML bundle.
+   */
+  cssFileNamePrefix?: string;
 }
