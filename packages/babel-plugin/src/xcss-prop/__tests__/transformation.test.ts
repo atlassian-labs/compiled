@@ -1,6 +1,14 @@
 import { transform } from '../../test-utils';
 
 describe('xcss prop transformation', () => {
+  it('matches a mixed-case xcss suffix after a spread and leaves other props intact', () => {
+    const result = transform(`
+      <Component {...props} data-id="item" iconXCss={{ color: 'red' }} />
+    `);
+
+    expect(result).toContain('<Component {...props} data-id="item" iconXCss={"_1UtDYzGowl"} />');
+  });
+
   it('should transform static inline object', () => {
     const result = transform(`
       <Component xcss={{ color: 'red' }} />
