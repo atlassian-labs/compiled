@@ -1,5 +1,11 @@
 # @compiled/jest
 
+## 0.12.3
+
+### Patch Changes
+
+- 3363bdf: Support a single top-level nesting selector in `toHaveCompiledCss` targets. For example, `body &:hover` checks the element's hover styles when it is inside the document body.
+
 ## 0.12.2
 
 ### Patch Changes
