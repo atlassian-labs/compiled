@@ -52,17 +52,15 @@ const isCssPropDisabled = (path: NodePath<t.Node>, meta: Metadata): boolean => {
  * @param meta {Metadata} Useful metadata that can be used during the transformation
  */
 export const visitCssPropPath = (path: NodePath<t.JSXOpeningElement>, meta: Metadata): void => {
-  let cssPropIndex = -1;
-  const cssProp = path.get('attributes').find((attr, index): attr is NodePath<t.JSXAttribute> => {
-    if (t.isJSXAttribute(attr.node) && attr.node.name.name === 'css') {
-      cssPropIndex = index;
-      return true;
-    }
+  const cssPropIndex = path.node.attributes.findIndex(
+    (attr) => t.isJSXAttribute(attr) && attr.name.name === 'css'
+  );
+  if (cssPropIndex === -1) {
+    return;
+  }
 
-    return false;
-  });
-
-  if (!cssProp || !cssProp.node.value) {
+  const cssProp = path.get('attributes')[cssPropIndex];
+  if (!cssProp.isJSXAttribute() || !cssProp.node.value) {
     return;
   }
 

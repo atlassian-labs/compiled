@@ -17,10 +17,12 @@
       "@compiled/react": ["./dist/esm/index.d.ts"],
       "@compiled/react/jsx-runtime": ["./dist/esm/jsx/jsx-runtime.d.ts"],
       "@compiled/react/jsx-dev-runtime": ["./dist/esm/jsx/jsx-dev-runtime.d.ts"],
-      "@compiled/utils": ["../utils/src/index.ts"],
       "expect-type": ["../../node_modules/expect-type/dist/index.d.ts"]
     },
     "skipLibCheck": true
   },
-  "include": ["src/jsx/__tests__/jsx-local-namespace-types.test.tsx"]
+  "include": [
+    "src/jsx/__tests__/jsx-local-namespace-types.test.tsx",
+    "src/xcss-prop/__tests__/cx.typecheck.ts"
+  ]
 }

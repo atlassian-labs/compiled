@@ -1,6 +1,6 @@
 {
   "name": "@compiled/jest",
-  "version": "0.12.2",
+  "version": "0.12.3",
   "description": "A familiar and performant compile time CSS-in-JS library for React.",
   "homepage": "https://compiledcssinjs.com/docs/pkg-jest",
   "bugs": "https://github.com/atlassian-labs/compiled/issues/new?assignees=&labels=bug&template=bug_report.md",
@@ -20,7 +20,8 @@
     "src"
   ],
   "dependencies": {
-    "@adobe/css-tools": "^4.4.4"
+    "@adobe/css-tools": "^4.4.4",
+    "postcss-selector-parser": "^6.1.5"
   },
   "devDependencies": {
     "csstype": "^3.2.4"

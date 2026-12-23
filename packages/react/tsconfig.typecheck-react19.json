@@ -15,12 +15,12 @@
       "react/jsx-runtime": ["../../node_modules/react19-types/jsx-runtime"],
       "@compiled/react": ["./src/index.ts"],
       "@compiled/react/jsx-runtime": ["./src/jsx/jsx-runtime.ts"],
-      "@compiled/react/jsx-dev-runtime": ["./src/jsx/jsx-dev-runtime.ts"],
-      "@compiled/utils": ["../utils/src/index.ts"]
+      "@compiled/react/jsx-dev-runtime": ["./src/jsx/jsx-dev-runtime.ts"]
     }
   },
   "include": [
     "src/jsx/__tests__/jsx-local-namespace-types.test.tsx",
-    "src/css-map/__tests__/types.typecheck.ts"
+    "src/css-map/__tests__/types.typecheck.ts",
+    "src/xcss-prop/__tests__/cx.typecheck.ts"
   ]
 }
