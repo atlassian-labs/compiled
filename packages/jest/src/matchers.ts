@@ -1,5 +1,6 @@
 import type { CssAtRuleAST, CssStylesheetAST } from '@adobe/css-tools';
-import { CssTypes, parse } from '@adobe/css-tools';
+import { parse } from '@adobe/css-tools';
+import selectorParser from 'postcss-selector-parser';
 
 import type { MatchFilter } from './types';
 
@@ -20,7 +21,7 @@ const kebabCase = (str: string) =>
     .replace(/\s+/g, '-')
     .toLowerCase();
 
-const removeSpaces = (str?: string) => str && str.replace(/\s/g, '');
+const removeSpaces = (str: string) => str.replace(/\s/g, '');
 
 const mapProperties = (properties: Record<string, any>) =>
   Object.keys(properties).map((property) => {
@@ -79,35 +80,65 @@ const findMediaRules = (
   return rules;
 };
 
-const getRules = (ast: CssStylesheetAST, filter: MatchFilter, className: string) => {
-  const { media, target } = filter;
+// Split at the nesting token itself, leaving quoted and escaped ampersands intact.
+const splitNestingTarget = (target: string) => {
+  if (!target.includes('&')) return;
 
-  // rules are present directly inside ast.stylesheet.rules
-  // but if a media query is present it is nested inside ast.stylesheet.media.rules
-  // this inner function returns the relevant rules
-  const getAllRules = () => {
-    if (media) {
-      return onlyRules(findMediaRules(ast.stylesheet?.rules, media));
-    }
-    return ast.stylesheet?.rules.filter((r) => r.type === CssTypes.rule); // omit media objects
-  };
-
-  const allRules = getAllRules();
-
-  const klass = target ? `.${className}${target}` : `.${className}`;
-  const klassIncreased = target
-    ? `.${className}${INCREASE_SPECIFICITY_SELECTOR}${target}`
-    : `.${className}${INCREASE_SPECIFICITY_SELECTOR}`;
-
-  return allRules?.filter((r) => {
-    if ('selectors' in r) {
-      return r.selectors?.find((s) => {
-        const sTrimmed = removeSpaces(s);
-        return sTrimmed === removeSpaces(klass) || sTrimmed === removeSpaces(klassIncreased);
-      });
-    }
-    return;
+  const root = selectorParser().astSync(target, { lossless: false });
+  const nesting: selectorParser.Nesting[] = [];
+  root.walkNesting((node) => {
+    nesting.push(node);
   });
+  if (!nesting.length) return;
+
+  const selector = root.first;
+  if (root.nodes.length !== 1 || nesting.length !== 1 || nesting[0].parent !== selector) {
+    throw new Error(`Expected one top-level nesting selector "&" in target "${target}".`);
+  }
+
+  const index = selector.index(nesting[0]);
+  return {
+    context: selector.nodes.slice(0, index).join(''),
+    suffix: selector.nodes.slice(index + 1).join(''),
+  };
+};
+
+const createSelectorMatcher = (element: HTMLElement, target = '') => {
+  const nesting = splitNestingTarget(target);
+  // Check the rendered context without requiring the element to actually be hovered.
+  if (nesting?.context && !element.matches(nesting.context + ':is(*)')) return () => false;
+
+  const classes = Array.from(element.classList, (name) => '.' + name);
+  const selectors = new Set<string>();
+  for (const klass of classes) {
+    for (const specificity of ['', INCREASE_SPECIFICITY_SELECTOR]) {
+      const subject = klass + specificity;
+      if (nesting) {
+        // Both a plain hover rule and a rule scoped to the requested ancestor can apply.
+        selectors.add(subject + nesting.suffix);
+        selectors.add(nesting.context + subject + nesting.suffix);
+      } else {
+        selectors.add(removeSpaces(subject + target));
+      }
+    }
+  }
+
+  if (!nesting) return (selector: string) => selectors.has(removeSpaces(selector));
+
+  return (selector: string) => {
+    if (selectors.has(selector)) return true;
+    if (!classes.some((klass) => selector.includes(klass))) return false;
+    return selectors.has(selectorParser().processSync(selector, { lossless: false }));
+  };
+};
+
+const getRules = (
+  ast: CssStylesheetAST,
+  media: string | undefined,
+  matches: (selector: string) => boolean
+) => {
+  const rules = media ? findMediaRules(ast.stylesheet?.rules, media) : ast.stylesheet?.rules;
+  return onlyRules(rules)?.filter((rule) => 'selectors' in rule && rule.selectors?.some(matches));
 };
 
 const findStylesInRules = (styles: string[], rules: CssAtRuleAST[] | undefined) => {
@@ -146,6 +177,8 @@ export function toHaveCompiledCss(
   const properties = typeof property === 'string' ? { [property]: valueOrFilter } : property;
   const matchFilter =
     (typeof valueOrFilter === 'string' ? filter : valueOrFilter) ?? DEFAULT_MATCH_FILTER;
+  const matchesSelector = createSelectorMatcher(element, matchFilter.target);
+
   const styleElements: HTMLStyleElement[] = [
     ...Array.from(document.body.querySelectorAll('style')),
     ...Array.from(document.head.querySelectorAll('style')),
@@ -161,7 +194,6 @@ export function toHaveCompiledCss(
   const stylesToFind = mapProperties(properties);
   const foundStyles: string[] = [];
   const similarStyles: string[] = [];
-  const classNames = element.classList;
 
   for (const styleElement of styleElements) {
     let css = getCssText(styleElement);
@@ -182,13 +214,10 @@ export function toHaveCompiledCss(
     }
 
     const ast = parse(css);
-    classNames.forEach((c) => {
-      const rules = getRules(ast, matchFilter, c);
-      const search = findStylesInRules(stylesToFind, rules);
-
-      foundStyles.push(...search.found);
-      similarStyles.push(...search.similar);
-    });
+    const rules = getRules(ast, matchFilter.media, matchesSelector);
+    const search = findStylesInRules(stylesToFind, rules);
+    foundStyles.push(...search.found);
+    similarStyles.push(...search.similar);
   }
 
   const notFoundStyles = stylesToFind.filter((style) => !foundStyles.includes(style));
