@@ -431,4 +431,23 @@ const nestedLoose = looseCssMap({
 declare function acceptLooseAll(xcss: XCSSProp<XCSSAllProperties, XCSSAllPseudos>): void;
 acceptLooseAll(looseStyles.hasLooseMedia);
 acceptLooseAll(looseStyles.validStrictToken);
+
+// ReturnType<typeof cssMap> must accept cssMap() calls both without and with loose @media,
+// while concrete loose @media and ReturnType<typeof cssMap> entries remain rejected by strict XCSSProp.
+const looseReturnType: ReturnType<typeof looseCssMap> = looseCssMap({
+  c0: { backgroundColor: 'red' },
+});
+const looseReturnTypeWithMedia: ReturnType<typeof looseCssMap> = looseCssMap({
+  c0: {
+    color: 'red',
+    '@media (min-width: 30rem)': {
+      color: 'blue',
+    },
+  },
+});
+// @ts-expect-error -- loose @media object is rejected by strict XCSSProp
+acceptFull(looseStyles.hasLooseMedia);
+// @ts-expect-error -- ReturnType<typeof cssMap> entry is rejected by strict XCSSProp
+acceptFull(looseReturnType.c0);
 void nestedLoose;
+void looseReturnTypeWithMedia;

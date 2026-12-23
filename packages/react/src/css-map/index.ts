@@ -99,6 +99,8 @@ type CSSMapStyle = AtRuleValue & ExtendedSelectors & LooseMediaQueries;
  */
 type RemapMedia<TStyles> = [Extract<keyof TStyles, `@media ${string}`>] extends [never]
   ? TStyles
+  : `@media ${string}` extends keyof TStyles
+  ? Omit<TStyles, `@media ${string}`> & { '@media [loose]'?: TStyles[`@media ${string}`] }
   : {
       [Q in keyof TStyles as Q extends `@media ${string}` ? '@media [loose]' : Q]: TStyles[Q];
     };
