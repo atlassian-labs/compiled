@@ -1,5 +1,11 @@
 # @compiled/react
 
+## 2.0.2
+
+### Patch Changes
+
+- e08c691: Stop leaking `@compiled/utils` (and transitive `@babel/*` compiler types) from `@compiled/react` runtime declaration files by defining `Depths` locally in `@compiled/react`.
+
 ## 2.0.1
 
 ### Patch Changes
