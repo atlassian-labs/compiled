@@ -134,27 +134,34 @@ describe('collectAssetsWithRules', () => {
     expect(childB.traverseAssets).toHaveBeenCalledTimes(1);
   });
 
-  it('traverses a different child bundle when the cache is on', () => {
-    const cached = createBundle([
-      { filePath: '/src/a.tsx', meta: { styleRules: ['._a{color:red}'] } },
-    ]);
-    const other = createBundle([
-      { filePath: '/src/b.tsx', meta: { styleRules: ['._b{color:red}'] } },
-    ]);
+  it('reads the assets again with the cache off, after a cached call', () => {
+    const assets = [{ filePath: '/src/a.tsx', meta: { styleRules: ['._a{color:red}'] } }];
+    const child = createBundle(assets);
     const html = createBundle([]);
-    const bundleGraph = createBundleGraph(
-      new Map([
-        [html.bundle, [cached.bundle]],
-        [other.bundle, [other.bundle]],
-      ])
-    );
+    const bundleGraph = createBundleGraph(new Map([[html.bundle, [child.bundle]]]));
 
     collectAssetsWithRules(bundleGraph, html.bundle, true);
+    assets[0] = { filePath: '/src/a.tsx', meta: { styleRules: ['._a{color:blue}'] } };
 
-    expect(collectAssetsWithRules(bundleGraph, other.bundle, true)).toEqual([
-      { filePath: '/src/b.tsx', rules: ['._b{color:red}'] },
+    expect(collectAssetsWithRules(bundleGraph, html.bundle)).toEqual([
+      { filePath: '/src/a.tsx', rules: ['._a{color:blue}'] },
     ]);
-    expect(other.traverseAssets).toHaveBeenCalledTimes(1);
+    expect(child.traverseAssets).toHaveBeenCalledTimes(2);
+  });
+
+  // The known limit of the cache, and why it must stay off in a process that builds twice.
+  it('returns stale rules with the cache on when a rebuild changes the assets of the same bundle', () => {
+    const assets = [{ filePath: '/src/a.tsx', meta: { styleRules: ['._a{color:red}'] } }];
+    const child = createBundle(assets);
+    const html = createBundle([]);
+    const bundleGraph = createBundleGraph(new Map([[html.bundle, [child.bundle]]]));
+
+    collectAssetsWithRules(bundleGraph, html.bundle, true);
+    assets[0] = { filePath: '/src/a.tsx', meta: { styleRules: ['._a{color:blue}'] } };
+
+    expect(collectAssetsWithRules(bundleGraph, html.bundle, true)).toEqual([
+      { filePath: '/src/a.tsx', rules: ['._a{color:red}'] },
+    ]);
   });
 });
 
@@ -174,7 +181,8 @@ describe('shouldCacheBundleRules', () => {
     ).toBe(false);
   });
 
-  it('is true for a one-shot build with the option on', () => {
+  // A programmatic watch() or a second run() sets neither option, so it is not detected.
+  it('is true whenever HMR and the dev server are off, with the option on', () => {
     expect(
       shouldCacheBundleRules({ cacheBundleRules: true }, { hmrOptions: null, serveOptions: false })
     ).toBe(true);

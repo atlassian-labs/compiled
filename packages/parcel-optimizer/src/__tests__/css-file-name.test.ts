@@ -18,6 +18,21 @@ describe('getCssFileName', () => {
     expect(getCssFileName('a.html', stylesheet)).not.toBe(getCssFileName('b.html', stylesheet));
   });
 
+  it('uses the HTML bundle name for an empty prefix', () => {
+    expect(getCssFileName('index.html', stylesheet, '')).toBe(
+      getCssFileName('index.html', stylesheet)
+    );
+  });
+
+  it.each(['css/compiled', '../compiled', 'css\\compiled'])(
+    'rejects the prefix %s, which holds a path separator',
+    (prefix) => {
+      expect(() => getCssFileName('index.html', stylesheet, prefix)).toThrow(
+        'cssFileNamePrefix must not contain a path separator'
+      );
+    }
+  );
+
   it('changes the name when the stylesheet changes', () => {
     expect(getCssFileName('index.html', stylesheet, 'compiled')).not.toBe(
       getCssFileName('index.html', '._1abc{color:blue}', 'compiled')

@@ -94,17 +94,28 @@ export const buildDeterministicStylesheet = (
 /**
  * Names the extracted stylesheet `<prefix>.<content hash>.css`.
  * The prefix is `cssFileNamePrefix` when set, else the HTML bundle's name.
+ * The stylesheet is written straight into the dist directory, so the prefix cannot hold a path.
  */
 export const getCssFileName = (
   bundleDisplayName: string,
   stylesheet: string,
   cssFileNamePrefix?: string
-): string =>
-  (cssFileNamePrefix || basename(bundleDisplayName, '.html')) + '.' + hash(stylesheet) + '.css';
+): string => {
+  if (cssFileNamePrefix && /[\\/]/.test(cssFileNamePrefix)) {
+    throw new Error(
+      `@compiled/parcel-optimizer: cssFileNamePrefix must not contain a path separator, received "${cssFileNamePrefix}".`
+    );
+  }
+
+  return (
+    (cssFileNamePrefix || basename(bundleDisplayName, '.html')) + '.' + hash(stylesheet) + '.css'
+  );
+};
 
 /**
- * The bundle rules cache applies to one-shot builds only. With HMR or the dev server on,
- * a rebuild can change a bundle's assets while keeping the same bundle object.
+ * The bundle rules cache is only safe in a process that builds once: a rebuild can change a
+ * bundle's assets while keeping the same bundle object. HMR and the dev server are the only
+ * rebuild signals a plugin can see, so other repeated builds are not detected here.
  */
 export const shouldCacheBundleRules = (
   config: Pick<ParcelOptimizerOpts, 'cacheBundleRules'>,

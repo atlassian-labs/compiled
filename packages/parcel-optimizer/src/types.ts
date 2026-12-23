@@ -21,9 +21,11 @@ export interface ParcelOptimizerOpts {
   /**
    * Whether to cache the style rules of each child bundle for the life of the worker.
    * HTML bundles in one build walk nearly the same child bundles, so large builds spend less time collecting rules.
-   * Only applies to one-shot builds: it is ignored when HMR or the dev server is on,
-   * as a rebuild can change a bundle's assets while keeping the same bundle object.
-   * Do not enable it for watch builds that run without HMR.
+   * Only safe in a process that builds once, as a rebuild can change a bundle's assets
+   * while keeping the same bundle object, and the cache then returns stale CSS.
+   * It is ignored when HMR or the dev server is on. Other repeated builds are not detected,
+   * so do not enable it for a watch build without HMR, a programmatic `watch()`,
+   * or more than one `run()` in the same process.
    * Defaults to `false`.
    */
   cacheBundleRules?: boolean;
@@ -32,7 +34,8 @@ export interface ParcelOptimizerOpts {
    * Prefix for the name of the extracted stylesheet, which is `<prefix>.<content hash>.css`.
    * With a fixed prefix, HTML bundles that produce the same stylesheet share one file.
    * Only applies when `inlineCss` is `false`.
-   * Defaults to the name of the HTML bundle.
+   * Must not contain a path separator, as the stylesheet is written straight into the dist directory.
+   * Defaults to the name of the HTML bundle, which an empty string also selects.
    */
   cssFileNamePrefix?: string;
 }
