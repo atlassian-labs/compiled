@@ -1,59 +1,90 @@
 import type * as CSS from 'csstype';
 
-import type { ApplySchemaValue } from '../create-strict-api/types.js';
+import type {
+  SchemaBaseStyle,
+  SchemaMediaQueries,
+  SchemaPseudoStyle,
+  SchemaStyleLeaf,
+  SchemaStyles,
+  SchemaTopStyle,
+  StrictStyleRecord,
+} from '../create-strict-api/types.js';
 import { ax } from '../runtime.js';
 import type {
   CSSPseudos,
-  CSSProperties,
+  CSSPseudoElements,
   StrictCSSProperties,
   AllCSSPseudoClasses,
 } from '../types.js';
 
-type MarkAsRequired<T, K extends keyof T> = T & { [P in K]-?: T[P] };
+type MarkAsRequired<T extends StrictStyleRecord, K extends keyof StrictCSSProperties> = [
+  K
+] extends [never]
+  ? T
+  : T & { [P in K]-?: T[P] };
 
-type XCSSValue<
-  TStyleDecl extends keyof CSSProperties,
+type XCSSSubsetValue<
+  TAllowedProperties extends keyof StrictCSSProperties,
+  TSource extends StrictStyleRecord
+> = {
+  [Q in keyof StrictCSSProperties]: Q extends TAllowedProperties ? TSource[Q] : never;
+};
+
+type XCSSPseudoSubset<
+  TAllowedProperties extends keyof StrictCSSProperties,
+  TAllowedPseudos extends CSSPseudos,
+  TRequiredKey extends keyof StrictCSSProperties,
   TSchema,
-  TPseudoKey extends AllCSSPseudoClasses | ''
-> = {
-  [Q in keyof StrictCSSProperties]: Q extends TStyleDecl
-    ? ApplySchemaValue<TSchema, Q, TPseudoKey>
-    : never;
-};
+  TBase extends StrictStyleRecord,
+  TBaseValue,
+  TTopValue,
+  TIsAllProps extends boolean
+> = [TAllowedPseudos] extends [never]
+  ? { [Q in CSSPseudos]?: never }
+  : {
+      [Q in CSSPseudos]?: Q extends TAllowedPseudos
+        ? Q extends AllCSSPseudoClasses & keyof TSchema
+          ? MarkAsRequired<
+              TIsAllProps extends true
+                ? SchemaPseudoStyle<TSchema, Q, TBase>
+                : XCSSSubsetValue<TAllowedProperties, SchemaPseudoStyle<TSchema, Q, TBase>>,
+              TRequiredKey
+            >
+          : Q extends CSSPseudoElements
+          ? TTopValue
+          : TBaseValue
+        : never;
+    };
 
-// Share one XCSSValue across pseudos without overrides. Otherwise checking a wide
-// prop against cx's constraint compares every CSS property again for each pseudo.
-// Keep the original key if the schema itself defines the empty fallback key.
-type SchemaPseudo<TSchema, Q extends CSSPseudos> = Q extends AllCSSPseudoClasses
-  ? Extract<Q | '', keyof TSchema> extends never
-    ? ''
-    : Q
-  : '';
+type WithMediaQueries<TBody, TAllowedMediaQueries extends string, TMediaLeaf> = [
+  TAllowedMediaQueries
+] extends [never]
+  ? TBody
+  : TBody & SchemaMediaQueries<TAllowedMediaQueries, TMediaLeaf>;
 
-type XCSSPseudo<
-  TAllowedProperties extends keyof StrictCSSProperties,
-  TAllowedPseudos extends CSSPseudos,
-  TRequiredProperties extends { requiredProperties: TAllowedProperties },
-  TSchema
-> = {
-  [Q in CSSPseudos]?: Q extends TAllowedPseudos
-    ? MarkAsRequired<
-        XCSSValue<TAllowedProperties, TSchema, SchemaPseudo<TSchema, Q>>,
-        TRequiredProperties['requiredProperties']
-      >
-    : never;
-};
+type KeysOfUnion<T> = T extends unknown ? keyof T : never;
 
-type XCSSMediaQuery<
-  TAllowedProperties extends keyof StrictCSSProperties,
-  TAllowedPseudos extends CSSPseudos,
-  TAllowedMediaQueries extends string,
-  TSchema
-> = {
-  [Q in `@media ${TAllowedMediaQueries}`]?:
-    | XCSSValue<TAllowedProperties, TSchema, ''>
-    | XCSSPseudo<TAllowedProperties, TAllowedPseudos, never, TSchema>;
-};
+type SchemaOverriddenKeys<TSchema> = KeysOfUnion<
+  NonNullable<TSchema[(AllCSSPseudoClasses | '') & keyof TSchema]>
+>;
+
+type SchemaNeverProperties<TSchema> = [keyof TSchema] extends [never]
+  ? never
+  : {
+      [K in keyof TSchema & keyof StrictCSSProperties]: [TSchema[K]] extends [undefined]
+        ? K extends SchemaOverriddenKeys<TSchema>
+          ? never
+          : K
+        : never;
+    }[keyof TSchema & keyof StrictCSSProperties];
+
+type IsAllEffectiveProperties<TAllowedProperties extends keyof StrictCSSProperties, TSchema> = [
+  XCSSAllProperties
+] extends [TAllowedProperties]
+  ? true
+  : [XCSSAllProperties] extends [TAllowedProperties | SchemaNeverProperties<TSchema>]
+  ? true
+  : false;
 
 /**
  * These APIs we don't want to allow to be passed through the `xcss` prop but we also
@@ -70,20 +101,12 @@ type BlockedRules<TMode extends 'loose' | 'strict'> = {
   [Q in CSS.AtRules]?: never;
 };
 
-type CompiledPropertyDeclarationReference = {
-  ['__COMPILED_PROPERTY_DECLARATION_REFERENCE_DO_NOT_WRITE_DIRECTLY__']: true;
-};
-
 /**
- * Used to mark styles that have been flushed through an API as being generated
- * from Compiled. This is useful when you want other ends of the API to ensure they
- * take Compiled generated styles and not some arbitrary object.
+ * Represents styles returned by Compiled APIs such as `cssMap()`.
+ * Kept as a lightweight pass-through alias to avoid recursive conditional mapped
+ * types and leaf intersections on every declared style rule.
  */
-export type CompiledStyles<TObject> = {
-  [Q in keyof TObject]: TObject[Q] extends Record<string, unknown>
-    ? CompiledStyles<TObject[Q]>
-    : CompiledPropertyDeclarationReference & TObject[Q];
-};
+export type CompiledStyles<TObject> = TObject;
 
 /**
  * Please think twice before using this type, you're better off declaring explicitly
@@ -176,6 +199,103 @@ export type XCSSProp<
   'loose'
 >;
 
+type Internal$XCSSPropAll<
+  TAllowedPseudos extends CSSPseudos,
+  TAllowedMediaQueries extends string,
+  TSchema,
+  TRequiredKey extends keyof StrictCSSProperties,
+  TMode extends 'loose' | 'strict',
+  TBase extends StrictStyleRecord = SchemaBaseStyle<TSchema>,
+  TTop extends StrictStyleRecord = SchemaTopStyle<TSchema, TBase>
+> = [XCSSAllPseudos] extends [TAllowedPseudos]
+  ? [TRequiredKey] extends [never]
+    ? ([TAllowedMediaQueries] extends [never]
+        ? SchemaStyleLeaf<TSchema, TBase, TTop>
+        : SchemaStyles<TSchema, TAllowedMediaQueries>) &
+        BlockedRules<TMode>
+    : WithMediaQueries<
+        MarkAsRequired<TTop, TRequiredKey> &
+          XCSSPseudoSubset<
+            XCSSAllProperties,
+            TAllowedPseudos,
+            TRequiredKey,
+            TSchema,
+            TBase,
+            MarkAsRequired<TBase, TRequiredKey>,
+            MarkAsRequired<TTop, TRequiredKey>,
+            true
+          >,
+        TAllowedMediaQueries,
+        SchemaStyleLeaf<TSchema, TBase, TTop>
+      > &
+        BlockedRules<TMode>
+  : WithMediaQueries<
+      MarkAsRequired<TTop, TRequiredKey> &
+        XCSSPseudoSubset<
+          XCSSAllProperties,
+          TAllowedPseudos,
+          TRequiredKey,
+          TSchema,
+          TBase,
+          MarkAsRequired<TBase, TRequiredKey>,
+          MarkAsRequired<TTop, TRequiredKey>,
+          true
+        >,
+      TAllowedMediaQueries,
+      TTop &
+        XCSSPseudoSubset<
+          XCSSAllProperties,
+          TAllowedPseudos,
+          never,
+          TSchema,
+          TBase,
+          TBase,
+          TTop,
+          true
+        >
+    > &
+      BlockedRules<TMode>;
+
+type Internal$XCSSPropSubset<
+  TAllowedProperties extends keyof StrictCSSProperties,
+  TAllowedPseudos extends CSSPseudos,
+  TAllowedMediaQueries extends string,
+  TSchema,
+  TRequiredKey extends keyof StrictCSSProperties,
+  TMode extends 'loose' | 'strict',
+  TBase extends StrictStyleRecord = SchemaBaseStyle<TSchema>,
+  TTop extends StrictStyleRecord = SchemaTopStyle<TSchema, TBase>,
+  TBaseSubset extends StrictStyleRecord = XCSSSubsetValue<TAllowedProperties, TBase>,
+  TTopSubset extends StrictStyleRecord = '' extends keyof TSchema
+    ? XCSSSubsetValue<TAllowedProperties, TTop>
+    : TBaseSubset
+> = WithMediaQueries<
+  MarkAsRequired<TTopSubset, TRequiredKey> &
+    XCSSPseudoSubset<
+      TAllowedProperties,
+      TAllowedPseudos,
+      TRequiredKey,
+      TSchema,
+      TBase,
+      MarkAsRequired<TBaseSubset, TRequiredKey>,
+      MarkAsRequired<TTopSubset, TRequiredKey>,
+      false
+    >,
+  TAllowedMediaQueries,
+  TTopSubset &
+    XCSSPseudoSubset<
+      TAllowedProperties,
+      TAllowedPseudos,
+      never,
+      TSchema,
+      TBase,
+      TBaseSubset,
+      TTopSubset,
+      false
+    >
+> &
+  BlockedRules<TMode>;
+
 export type Internal$XCSSProp<
   TAllowedProperties extends keyof StrictCSSProperties,
   TAllowedPseudos extends CSSPseudos,
@@ -186,13 +306,30 @@ export type Internal$XCSSProp<
   },
   TMode extends 'loose' | 'strict'
 > =
-  | (MarkAsRequired<
-      XCSSValue<TAllowedProperties, TSchema, ''>,
-      TRequiredProperties['requiredProperties']
-    > &
-      XCSSPseudo<TAllowedProperties, TAllowedPseudos, TRequiredProperties, TSchema> &
-      XCSSMediaQuery<TAllowedProperties, TAllowedPseudos, TAllowedMediaQueries, TSchema> &
-      BlockedRules<TMode>)
+  | (IsAllEffectiveProperties<TAllowedProperties, TSchema> extends true
+      ? Internal$XCSSPropAll<
+          TAllowedPseudos,
+          TAllowedMediaQueries,
+          TSchema,
+          TRequiredProperties['requiredProperties'],
+          TMode
+        >
+      : Internal$XCSSPropSubset<
+          TAllowedProperties,
+          TAllowedPseudos,
+          TAllowedMediaQueries,
+          TSchema,
+          TRequiredProperties['requiredProperties'],
+          TMode
+        >)
+  | false
+  | null
+  | undefined;
+
+type CXStyleLeaf = StrictCSSProperties & { readonly [Q in CSSPseudos]?: StrictCSSProperties };
+
+export type CXStyle =
+  | (CXStyleLeaf & { readonly [Q in `@media ${string}`]?: CXStyleLeaf } & BlockedRules<'loose'>)
   | false
   | null
   | undefined;
@@ -213,9 +350,7 @@ export type Internal$XCSSProp<
  * <Component xcss={cx(isPrimary && styles.text, !isPrimary && styles.primary)} />
  * ```
  */
-export const cx = <TStyles extends [...XCSSProp<any, any>[]]>(
-  ...styles: TStyles
-): TStyles[number] => {
+export const cx = <TStyles extends [...CXStyle[]]>(...styles: TStyles): TStyles[number] => {
   // At runtime TStyles is resolved down to strings, but not at compile time.
   // We circumvent the type system here because of that.
   const actualStyles = styles as unknown as string[];
