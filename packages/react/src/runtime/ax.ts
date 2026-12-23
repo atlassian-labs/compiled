@@ -12,6 +12,18 @@
  */
 const ATOMIC_VALUE_HASH_LENGTH = 4;
 
+// HTML separates class names on ASCII whitespace only. NBSP can be part of a name.
+const CLASS_SEPARATOR = /[ \t\n\f\r]+/;
+
+function splitClassNames(value: string): string[] {
+  if (!CLASS_SEPARATOR.test(value)) {
+    return [value];
+  }
+
+  // Keep the faster string split for space-separated classes emitted by the compiler.
+  return value.split(/[\t\n\f\r]/.test(value) ? CLASS_SEPARATOR : ' ');
+}
+
 /**
  * Create a single string containing all the classnames provided, separated by a space (`" "`).
  * The result will only contain the _last_ atomic style classname for each atomic `group`.
@@ -39,12 +51,7 @@ export default function ax(classNames: (string | undefined | null | false)[]): s
   }
 
   // Shortcut: don't need to do anything if we only have a single classname
-  if (
-    classNames.length === 1 &&
-    classNames[0] &&
-    // checking to see if `classNames[0]` is a string that contains other classnames
-    !classNames[0].includes(' ')
-  ) {
+  if (classNames.length === 1 && classNames[0] && !CLASS_SEPARATOR.test(classNames[0])) {
     return classNames[0];
   }
 
@@ -60,9 +67,13 @@ export default function ax(classNames: (string | undefined | null | false)[]): s
     }
 
     // a `value` can contain multiple classnames
-    const list = value.split(' ');
+    const list = splitClassNames(value);
 
     for (const className of list) {
+      if (!className) {
+        continue;
+      }
+
       /**
        * For atomic style classnames: the `key` is the `group`
        *
@@ -102,5 +113,5 @@ export default function ax(classNames: (string | undefined | null | false)[]): s
   }
 
   // remove last " " from the result (we added " " at the end of every value)
-  return result.trimEnd();
+  return result.slice(0, -1);
 }
