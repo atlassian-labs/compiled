@@ -15,8 +15,7 @@
       "react/jsx-runtime": ["../../node_modules/react19-types/jsx-runtime"],
       "@compiled/react": ["./src/index.ts"],
       "@compiled/react/jsx-runtime": ["./src/jsx/jsx-runtime.ts"],
-      "@compiled/react/jsx-dev-runtime": ["./src/jsx/jsx-dev-runtime.ts"],
-      "@compiled/utils": ["../utils/src/index.ts"]
+      "@compiled/react/jsx-dev-runtime": ["./src/jsx/jsx-dev-runtime.ts"]
     }
   },
   "include": [
