@@ -23,6 +23,7 @@
   },
   "include": [
     "src/jsx/__tests__/jsx-local-namespace-types.test.tsx",
-    "src/xcss-prop/__tests__/cx.typecheck.ts"
+    "src/xcss-prop/__tests__/cx.typecheck.ts",
+    "src/create-strict-api/__tests__/strict-api.typecheck.ts"
   ]
 }

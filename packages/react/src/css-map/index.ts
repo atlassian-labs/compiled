@@ -4,18 +4,19 @@ import type { CSSPseudos, CSSProperties } from '../types.js';
 import { createSetupError } from '../utils/error.js';
 import type { CompiledStyles } from '../xcss-prop/index.js';
 
-type AllPseudos = { [key in CSSPseudos]?: CSSProperties & AllPseudos };
+type PseudoValue = CSSProperties & AllPseudos;
+type AllPseudos = { [key in CSSPseudos]?: PseudoValue };
 
 // The `screen and (max-width: 768px)` part of `@media screen and (max-width: 768px)`.
 // Ideally we would do type checking to forbid this from containing the `@media` part,
 // but TypeScript doesn't provide a good way to do this.
 type AtRuleSecondHalf = string;
+type AtRuleValue = PseudoValue & WhitelistedAtRule;
 type WhitelistedAtRule = {
   [atRuleFirstHalf in CSS.AtRules]?: {
-    [atRuleSecondHalf in AtRuleSecondHalf]: CSSProperties & AllPseudos & WhitelistedAtRule;
+    [atRuleSecondHalf in AtRuleSecondHalf]: AtRuleValue;
   };
 };
-type WhitelistedSelector = AllPseudos & WhitelistedAtRule;
 
 type ExtendedSelector = { [key: string]: CSSProperties | ExtendedSelector } & {
   /**
@@ -83,7 +84,9 @@ type ExtendedSelectors = {
   selectors?: ExtendedSelector;
 };
 
-type LooseMediaQueries = Record<`@media ${string}`, CSSProperties & AllPseudos>;
+type LooseMediaQueries = Record<`@media ${string}`, PseudoValue>;
+
+type CSSMapStyle = AtRuleValue & ExtendedSelectors & LooseMediaQueries;
 
 /**
  * We remap media query keys to `"@media"` so it's blocked inside the strict APIs.
@@ -94,9 +97,13 @@ type LooseMediaQueries = Record<`@media ${string}`, CSSProperties & AllPseudos>;
  *
  * Sorry folks!
  */
-type RemapMedia<TStyles> = {
-  [Q in keyof TStyles as Q extends `@media ${string}` ? '@media [loose]' : Q]: TStyles[Q];
-};
+type RemapMedia<TStyles> = [Extract<keyof TStyles, `@media ${string}`>] extends [never]
+  ? TStyles
+  : `@media ${string}` extends keyof TStyles
+  ? Omit<TStyles, `@media ${string}`> & { '@media [loose]'?: TStyles[`@media ${string}`] }
+  : {
+      [Q in keyof TStyles as Q extends `@media ${string}` ? '@media [loose]' : Q]: TStyles[Q];
+    };
 
 /**
  * ## CSS Map Scoped
@@ -132,12 +139,7 @@ type RemapMedia<TStyles> = {
  *
  * For further details [read the documentation](https://compiledcssinjs.com/docs/api-cssmap).
  */
-export function cssMapScoped<
-  TStyles extends Record<
-    string,
-    CSSProperties & WhitelistedSelector & ExtendedSelectors & LooseMediaQueries
-  >
->(
+export function cssMapScoped<TStyles extends Record<string, CSSMapStyle>>(
   _styles: TStyles
 ): {
   readonly [P in keyof TStyles]: CompiledStyles<RemapMedia<TStyles[P]>>;
@@ -161,12 +163,7 @@ export function cssMapScoped<
  * <div css={styles.solid} />
  * ```
  */
-export default function cssMap<
-  TStyles extends Record<
-    string,
-    CSSProperties & WhitelistedSelector & ExtendedSelectors & LooseMediaQueries
-  >
->(
+export default function cssMap<TStyles extends Record<string, CSSMapStyle>>(
   _styles: TStyles
 ): {
   readonly [P in keyof TStyles]: CompiledStyles<RemapMedia<TStyles[P]>>;

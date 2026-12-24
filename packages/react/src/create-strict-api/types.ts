@@ -3,7 +3,7 @@ import type {
   CSSPseudoElements,
   CSSPseudos,
   AllCSSPseudoClasses,
-} from '../types';
+} from '../types.js';
 
 /**
  * This is the shape of the generic object that `createStrictAPI()` takes.
@@ -67,3 +67,65 @@ export type ApplySchema<TObject, TSchema, TPseudoKey extends AllCSSPseudoClasses
 export type ApplySchemaMap<TStylesMap, TSchema> = {
   [P in keyof TStylesMap]: ApplySchema<TStylesMap[P], TSchema>;
 };
+
+export type StrictStyleRecord = { readonly [K in keyof StrictCSSProperties]?: unknown };
+
+/**
+ * Resolves base CSS property values against {@link TSchema} once so they can be
+ * shared across all non-overridden pseudo selectors and media queries.
+ */
+export type SchemaBaseStyle<TSchema> = [keyof TSchema] extends [never]
+  ? StrictCSSProperties
+  : {
+      [Q in keyof StrictCSSProperties]: Q extends keyof TSchema
+        ? TSchema[Q]
+        : StrictCSSProperties[Q];
+    };
+
+/**
+ * Applies a single pseudo (or explicit `''`) override from {@link TSchema} on top
+ * of the hoisted {@link TBase} style. Only instantiated for keys present on {@link TSchema}.
+ */
+export type SchemaPseudoStyle<
+  TSchema,
+  Q extends keyof TSchema,
+  TBase extends StrictStyleRecord = SchemaBaseStyle<TSchema>
+> = {
+  [K in keyof StrictCSSProperties]: K extends keyof NonNullable<TSchema[Q]>
+    ? NonNullable<TSchema[Q]>[K]
+    : TBase[K];
+};
+
+export type SchemaTopStyle<
+  TSchema,
+  TBase extends StrictStyleRecord = SchemaBaseStyle<TSchema>
+> = '' extends keyof TSchema ? SchemaPseudoStyle<TSchema, '' & keyof TSchema, TBase> : TBase;
+
+export type SchemaPseudos<
+  TSchema,
+  TBase extends StrictStyleRecord = SchemaBaseStyle<TSchema>,
+  TTop extends StrictStyleRecord = SchemaTopStyle<TSchema, TBase>
+> = [Extract<AllCSSPseudoClasses | '', keyof TSchema>] extends [never]
+  ? { [Q in CSSPseudos]?: TBase }
+  : {
+      [Q in CSSPseudos]?: Q extends AllCSSPseudoClasses & keyof TSchema
+        ? SchemaPseudoStyle<TSchema, Q, TBase>
+        : Q extends CSSPseudoElements
+        ? TTop
+        : TBase;
+    };
+
+export type SchemaStyleLeaf<
+  TSchema,
+  TBase extends StrictStyleRecord = SchemaBaseStyle<TSchema>,
+  TTop extends StrictStyleRecord = SchemaTopStyle<TSchema, TBase>
+> = TTop & SchemaPseudos<TSchema, TBase, TTop>;
+
+export type SchemaMediaQueries<TAllowedMediaQueries extends string, TLeaf> = {
+  [Q in `@media ${TAllowedMediaQueries}`]?: TLeaf;
+};
+
+export type SchemaStyles<
+  TSchema,
+  TAllowedMediaQueries extends string = never
+> = SchemaStyleLeaf<TSchema> & SchemaMediaQueries<TAllowedMediaQueries, SchemaStyleLeaf<TSchema>>;
