@@ -20,7 +20,7 @@
     "src"
   ],
   "dependencies": {
-    "@adobe/css-tools": "^4.4.4",
+    "@adobe/css-tools": "^4.5.0",
     "postcss-selector-parser": "^6.1.5"
   },
   "devDependencies": {
