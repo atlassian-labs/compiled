@@ -63,8 +63,8 @@ describe('babel plugin', () => {
       import * as React from "react";
       import { ax, ix, CC, CS } from "@compiled/react/runtime";
       const _ = "._4ya3eErjyG{font-size:12px}";
-      const MyDiv = forwardRef(
-        ({ as: C = "div", style: __cmpls, ...__cmplp }, __cmplr) => {
+      const MyDiv = /*#__PURE__*/ Object.assign(
+        forwardRef(({ as: C = "div", style: __cmpls, ...__cmplp }, __cmplr) => {
           if (__cmplp.innerRef) {
             throw new Error("Please use 'ref' instead of 'innerRef'.");
           }
@@ -79,6 +79,9 @@ describe('babel plugin', () => {
               />
             </CC>
           );
+        }),
+        {
+          __compiledStyled: true,
         }
       );
       if (process.env.NODE_ENV !== "production") {

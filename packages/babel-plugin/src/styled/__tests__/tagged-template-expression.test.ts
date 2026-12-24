@@ -28,8 +28,8 @@ describe('styled tagged template expression', () => {
       const StyledComponent = styled.div\`
         color: blue;
       \`;
-      const CompiledComponent = forwardRef(
-        ({ as: C = "div", style: __cmpls, ...__cmplp }, __cmplr) => {
+      const CompiledComponent = Object.assign(
+        forwardRef(({ as: C = "div", style: __cmpls, ...__cmplp }, __cmplr) => {
           if (__cmplp.innerRef) {
             throw new Error("Please use 'ref' instead of 'innerRef'.");
           }
@@ -44,6 +44,9 @@ describe('styled tagged template expression', () => {
               />
             </CC>
           );
+        }),
+        {
+          __compiledStyled: true,
         }
       );
       "
@@ -74,8 +77,8 @@ describe('styled tagged template expression', () => {
         font-size: \${fontSize}px;
         \${({ isPrimary }) => isPrimary && \`color: blue;\`}
       \`;
-      const CompiledComponent = forwardRef(
-        ({ as: C = "div", style: __cmpls, ...__cmplp }, __cmplr) => {
+      const CompiledComponent = Object.assign(
+        forwardRef(({ as: C = "div", style: __cmpls, ...__cmplp }, __cmplr) => {
           if (__cmplp.innerRef) {
             throw new Error("Please use 'ref' instead of 'innerRef'.");
           }
@@ -90,6 +93,9 @@ describe('styled tagged template expression', () => {
               />
             </CC>
           );
+        }),
+        {
+          __compiledStyled: true,
         }
       );
       "
@@ -949,8 +955,8 @@ describe('styled tagged template expression', () => {
       const _ = "._1UtDYzGowl{color:red}";
       const color = "red";
       const color2 = "blue";
-      const ListItem = forwardRef(
-        ({ as: C = "div", style: __cmpls, ...__cmplp }, __cmplr) => {
+      const ListItem = Object.assign(
+        forwardRef(({ as: C = "div", style: __cmpls, ...__cmplp }, __cmplr) => {
           if (__cmplp.innerRef) {
             throw new Error("Please use 'ref' instead of 'innerRef'.");
           }
@@ -966,6 +972,9 @@ describe('styled tagged template expression', () => {
               />
             </CC>
           );
+        }),
+        {
+          __compiledStyled: true,
         }
       );
       "
@@ -1008,8 +1017,8 @@ describe('styled tagged template expression', () => {
       "const _ = "._0KLXruPRlU{background-color:var(--_hudwc7)}";
       const color = "red";
       const color2 = "blue";
-      const ListItem = forwardRef(
-        ({ as: C = "div", style: __cmpls, ...__cmplp }, __cmplr) => {
+      const ListItem = Object.assign(
+        forwardRef(({ as: C = "div", style: __cmpls, ...__cmplp }, __cmplr) => {
           if (__cmplp.innerRef) {
             throw new Error("Please use 'ref' instead of 'innerRef'.");
           }
@@ -1034,6 +1043,9 @@ describe('styled tagged template expression', () => {
               />
             </CC>
           );
+        }),
+        {
+          __compiledStyled: true,
         }
       );
       "

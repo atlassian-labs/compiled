@@ -29,8 +29,8 @@ describe('styled component behaviour', () => {
       import * as React from "react";
       import { ax, ix, CC, CS } from "@compiled/react/runtime";
       const _ = "._4ya3eESPN1{font-size:20px}";
-      const ListItem = forwardRef(
-        ({ as: C = "div", style: __cmpls, ...__cmplp }, __cmplr) => {
+      const ListItem = Object.assign(
+        forwardRef(({ as: C = "div", style: __cmpls, ...__cmplp }, __cmplr) => {
           if (__cmplp.innerRef) {
             throw new Error("Please use 'ref' instead of 'innerRef'.");
           }
@@ -45,6 +45,9 @@ describe('styled component behaviour', () => {
               />
             </CC>
           );
+        }),
+        {
+          __compiledStyled: true,
         }
       );
       if (process.env.NODE_ENV !== "production") {
@@ -70,8 +73,8 @@ describe('styled component behaviour', () => {
       import * as React from "react";
       import { ax, ix, CC, CS } from "@compiled/react/runtime";
       const _ = "._4ya3eESPN1{font-size:20px}";
-      const ListItem = forwardRef(
-        ({ as: C = "div", style: __cmpls, ...__cmplp }, __cmplr) => {
+      const ListItem = Object.assign(
+        forwardRef(({ as: C = "div", style: __cmpls, ...__cmplp }, __cmplr) => {
           if (__cmplp.innerRef) {
             throw new Error("Please use 'ref' instead of 'innerRef'.");
           }
@@ -86,6 +89,9 @@ describe('styled component behaviour', () => {
               />
             </CC>
           );
+        }),
+        {
+          __compiledStyled: true,
         }
       );
       if (process.env.NODE_ENV !== "production") {
@@ -352,8 +358,8 @@ describe('styled component behaviour', () => {
       const _3 = "._1UtDYzT6Pb{color:var(--_1ytezyk)}";
       const _2 = "._0KLXruGOWH{background-color:var(--_kcgnsd)}";
       const _ = "._0KLXruZK1F{background-color:var(--_16ldrz5)}";
-      export const BadgeSkeleton = forwardRef(
-        ({ as: C = "span", style: __cmpls, ...__cmplp }, __cmplr) => {
+      export const BadgeSkeleton = Object.assign(
+        forwardRef(({ as: C = "span", style: __cmpls, ...__cmplp }, __cmplr) => {
           if (__cmplp.innerRef) {
             throw new Error("Please use 'ref' instead of 'innerRef'.");
           }
@@ -377,6 +383,9 @@ describe('styled component behaviour', () => {
               />
             </CC>
           );
+        }),
+        {
+          __compiledStyled: true,
         }
       );
       if (process.env.NODE_ENV !== "production") {
