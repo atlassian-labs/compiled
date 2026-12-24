@@ -17,12 +17,23 @@ describe('ax - common', () => {
       'hello_there hello_world',
     ],
     ['should remove duplicate custom class names', ['a', 'a'], 'a'],
+    ['should ignore empty tokens between classes', ['  a  b ', 'b'], 'a b'],
+    ['should ignore whitespace-only class lists', [' \t\n'], undefined],
+    ['should keep non-breaking spaces in class names', ['a', 'b\u00a0'], 'a b\u00a0'],
   ])('%s', (_, params, expected) => {
     expect(ax(params)).toEqual(expected);
   });
 });
 
 describe('ax - atomic', () => {
+  it.each(['\t', '\n', '\f', '\r', ' \n\t '])(
+    'should apply the last atomic class across HTML whitespace %j',
+    (separator) => {
+      expect(ax([`_1UtDYzynoA${separator}_1UtDYzGowl`])).toBe('_1UtDYzGowl');
+      expect(ax([`button${separator}_syaz13q2`, '_syaz5scu'])).toBe('button _syaz5scu');
+    }
+  );
+
   it.each([
     [
       'should ensure the last atomic declaration of a single group wins',
