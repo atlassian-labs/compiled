@@ -1,5 +1,11 @@
 # @compiled/parcel-optimizer
 
+## 0.6.12
+
+### Patch Changes
+
+- @compiled/css@4.0.0
+
 ## 0.6.11
 
 ### Patch Changes

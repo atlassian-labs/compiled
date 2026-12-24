@@ -1,16 +1,13 @@
-import type {
-  Depths,
-  ShorthandProperties,
-  shorthandBuckets as ShorthandBucketsType,
-} from '@compiled/utils';
+import type { Depths } from './types.js';
 
 // Copied from packages/utils/src/shorthand.ts so that we avoid
 // inflating the bundle size of @compiled/react/runtime with the contents
-// of @compiled/utils
+// of @compiled/utils and avoid leaking @compiled/utils (and transitive Babel
+// compiler types) into @compiled/react's declaration files.
 //
 // Keep this `shorthandBuckets` in sync with the `shorthandBuckets` defined in
-// packages/utils/src/shorthand.ts
-const shorthandBuckets: typeof ShorthandBucketsType = {
+// packages/utils/src/shorthand.ts (verified in __tests__/shorthand.test.ts).
+export const shorthandBuckets = {
   all: 0,
   animation: 1,
   'animation-range': 1,
@@ -91,7 +88,9 @@ const shorthandBuckets: typeof ShorthandBucketsType = {
   'text-wrap': 1,
   transition: 1,
   'view-timeline': 1,
-};
+} as const satisfies Record<string, Depths>;
+
+type ShorthandProperties = keyof typeof shorthandBuckets;
 
 /** We look at shorthands to determine what level they are because we need some shorthands to override other shorthands…
  * 0 – `all`
