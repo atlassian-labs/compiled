@@ -492,6 +492,58 @@ const extractKeyframes = (
 
 const isCustomPropertyName = (value: string): boolean => value.startsWith('--');
 
+// Babel can lower one template literal to several chained String#concat calls.
+const getStringConcatParts = (node: t.Expression): t.Expression[] | undefined => {
+  if (t.isStringLiteral(node)) return [node];
+  if (
+    !t.isCallExpression(node) ||
+    !t.isMemberExpression(node.callee, { computed: false }) ||
+    !t.isIdentifier(node.callee.property, { name: 'concat' }) ||
+    !t.isExpression(node.callee.object) ||
+    !node.arguments.every((arg): arg is t.Expression => t.isExpression(arg))
+  ) {
+    return undefined;
+  }
+
+  const parts = getStringConcatParts(node.callee.object);
+  parts?.push(...node.arguments);
+  return parts;
+};
+
+const getKeyframesTemplate = (
+  node: t.CallExpression,
+  meta: Metadata
+): t.TemplateLiteral | undefined => {
+  const parts = getStringConcatParts(node);
+  if (!parts) return undefined;
+
+  // Preserve the runtime fallback for concat calls unrelated to Compiled keyframes.
+  const hasKeyframes = parts.some((part) => {
+    if (t.isLiteral(part)) return false;
+    const resolved = evaluateExpression(part, meta);
+    return (
+      isCompiledKeyframesCallExpression(resolved.value, resolved.meta.state) ||
+      isCompiledKeyframesTaggedTemplateExpression(resolved.value, resolved.meta.state)
+    );
+  });
+  if (!hasKeyframes) return undefined;
+
+  const expressions: t.Expression[] = [];
+  const quasis = [t.templateElement({ raw: '' })];
+  for (const part of parts) {
+    if (t.isStringLiteral(part)) {
+      const quasi = quasis[quasis.length - 1];
+      quasi.value.raw += part.value;
+      quasi.value.cooked = quasi.value.raw;
+    } else {
+      expressions.push(part);
+      quasis.push(t.templateElement({ raw: '' }));
+    }
+  }
+  quasis[quasis.length - 1].tail = true;
+  return t.templateLiteral(quasis, expressions);
+};
+
 /**
  * Extracts CSS data from an object expression node.
  *
@@ -566,21 +618,24 @@ const extractObjectExpression = (node: t.ObjectExpression, meta: Metadata): CSSO
         return;
       }
 
-      if (t.isTemplateLiteral(propValue)) {
-        const [firstExpression] = propValue.expressions;
+      const template = t.isCallExpression(propValue)
+        ? getKeyframesTemplate(propValue, updatedMeta)
+        : propValue;
+      if (t.isTemplateLiteral(template)) {
+        const [firstExpression] = template.expressions;
         let result;
 
         // We've found a template literal like: "fontSize: `${(props) => props.isHeading ? 20 : 14}px`"
         if (
-          propValue.expressions.length === 1 &&
+          template.expressions.length === 1 &&
           t.isArrowFunctionExpression(firstExpression) &&
           t.isConditionalExpression(firstExpression.body)
         ) {
-          recomposeTemplateLiteral(propValue, `${kebabCase(key)}:`, ';');
-          result = extractTemplateLiteral(propValue, updatedMeta);
+          recomposeTemplateLiteral(template, `${kebabCase(key)}:`, ';');
+          result = extractTemplateLiteral(template, updatedMeta);
         } else {
           // We've found a template literal like: "fontSize: `${fontSize}px`"
-          result = toCSSDeclaration(key, extractTemplateLiteral(propValue, updatedMeta));
+          result = toCSSDeclaration(key, extractTemplateLiteral(template, updatedMeta));
         }
 
         css.push(...result.css);

@@ -8,9 +8,11 @@ name: keyframes
 
 Define keyframes to be used in a [CSS animation](https://developer.mozilla.org/en-US/docs/Web/CSS/animation).
 
+To run multiple animations on the same element, interpolate each keyframe name into a comma-separated `animation` value. This example fades an element out over two seconds while moving it up during the first second.
+
 ```jsx
 /** @jsxImportSource @compiled/react */
-import { keyframes } from '@compiled/react';
+import { css, keyframes } from '@compiled/react';
 
 const fadeOut = keyframes({
   from: {
@@ -21,8 +23,13 @@ const fadeOut = keyframes({
   },
 });
 
+const moveUp = keyframes({
+  from: { transform: 'translateY(0)' },
+  to: { transform: 'translateY(-1rem)' },
+});
+
 const animationStyles = css({
-  animation: `${fadeOut} 2s`,
+  animation: `${fadeOut} 2s forwards, ${moveUp} 1s ease-out forwards`,
 });
 
 const FadeOut = <div css={animationStyles}>I am fading out!</div>;
