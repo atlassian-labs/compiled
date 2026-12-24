@@ -1,6 +1,44 @@
 import { transform } from '../../test-utils';
 
 describe('Keyframes', () => {
+  describe('Babel-transformed template literals in style objects', () => {
+    const compileAnimation = (animation: string) =>
+      transform(`
+        import { css, keyframes } from '@compiled/react';
+        const fade = keyframes({ from: { opacity: 0 }, to: { opacity: 1 } });
+        const float = keyframes({ from: { top: 0 }, to: { top: '10px' } });
+        const Example = ({ duration }) => <div css={css({ animation: ${animation} })} />;
+      `);
+
+    it('emits both keyframe rules and uses their names in the original order', () => {
+      const expected = compileAnimation('`${fade} ease-in-out, ${float} ease`');
+      const actual = compileAnimation('"".concat(fade, " ease-in-out, ").concat(float, " ease")');
+
+      expect(expected.match(/@keyframes /g)).toHaveLength(2);
+      expect(actual).toBe(expected);
+    });
+
+    it('keeps a runtime duration alongside an extracted keyframe', () => {
+      const expected = compileAnimation('`${fade} ${duration}ms`');
+      const actual = compileAnimation('"".concat(fade, " ").concat(duration, "ms")');
+
+      expect(expected).toContain('@keyframes ');
+      expect(expected).toContain('var(--');
+      expect(actual).toBe(expected);
+    });
+
+    it.each([
+      '"ease ".concat(duration)',
+      'duration.concat(" ease")',
+      '"ease ".concat(...duration)',
+    ])('preserves the runtime concat call for %s', (animation) => {
+      const actual = compileAnimation(animation);
+
+      expect(actual).toContain(animation);
+      expect(actual).toContain('animation:var(--');
+    });
+  });
+
   it('places classes in given order when static styles precede keyframes expression', () => {
     const actual = transform(`
       import { styled, keyframes } from '@compiled/react';
