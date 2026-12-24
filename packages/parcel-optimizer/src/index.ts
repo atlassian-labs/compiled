@@ -27,6 +27,9 @@ type AssetWithRules = { filePath: string; rules: string[] };
 const sortedStylesheets = new Map<string, string>();
 const SORTED_STYLESHEETS_MAX = 8;
 
+// Per-worker cache of each child bundle's rules, used only when `cacheBundleRules` applies.
+const childBundleRules = new WeakMap<object, AssetWithRules[]>();
+
 /**
  * Sort rules within a single asset: preserve non-atomic cssMapScoped rule
  * source order (cascade-dependent), sort atomic rules lexically (deterministic).
@@ -89,29 +92,77 @@ export const buildDeterministicStylesheet = (
 };
 
 /**
+ * Names the extracted stylesheet `<prefix>.<content hash>.css`.
+ * The prefix is `cssFileNamePrefix` when set, else the HTML bundle's name.
+ * The stylesheet is written straight into the dist directory, so the prefix cannot hold a path.
+ */
+export const getCssFileName = (
+  bundleDisplayName: string,
+  stylesheet: string,
+  cssFileNamePrefix?: string
+): string => {
+  if (cssFileNamePrefix && /[\\/]/.test(cssFileNamePrefix)) {
+    throw new Error(
+      `@compiled/parcel-optimizer: cssFileNamePrefix must not contain a path separator, received "${cssFileNamePrefix}".`
+    );
+  }
+
+  return (
+    (cssFileNamePrefix || basename(bundleDisplayName, '.html')) + '.' + hash(stylesheet) + '.css'
+  );
+};
+
+/**
+ * The bundle rules cache is only safe in a process that builds once: a rebuild can change a
+ * bundle's assets while keeping the same bundle object. HMR and the dev server are the only
+ * rebuild signals a plugin can see, so other repeated builds are not detected here.
+ */
+export const shouldCacheBundleRules = (
+  config: Pick<ParcelOptimizerOpts, 'cacheBundleRules'>,
+  options: { hmrOptions?: unknown; serveOptions?: unknown }
+): boolean => config.cacheBundleRules === true && !options.hmrOptions && !options.serveOptions;
+
+/**
  * Collect the style rules of every asset in the bundles reachable from `bundle`.
- * Assets are read on every call, as a rebuild can change them while keeping the bundle objects.
+ * By default the assets are read on every call. With `cacheBundleRules`, the rules of each
+ * child bundle are read once and reused for the life of the worker.
  */
 export const collectAssetsWithRules = (
   bundleGraph: Pick<BundleGraph<NamedBundle>, 'traverseBundles'>,
-  bundle: Bundle
+  bundle: Bundle,
+  cacheBundleRules = false
 ): AssetWithRules[] => {
   const assetsWithRules: AssetWithRules[] = [];
 
   bundleGraph.traverseBundles((childBundle) => {
-    childBundle.traverseAssets((asset) => {
-      const rules = asset.meta.styleRules;
-      if (rules == null) {
-        return;
-      }
+    let bundleRules = cacheBundleRules ? childBundleRules.get(childBundle) : undefined;
 
-      assert(Array.isArray(rules));
+    if (bundleRules === undefined) {
+      const collected: AssetWithRules[] = [];
 
-      assetsWithRules.push({
-        filePath: asset.filePath,
-        rules: rules as string[],
+      childBundle.traverseAssets((asset) => {
+        const rules = asset.meta.styleRules;
+        if (rules == null) {
+          return;
+        }
+
+        assert(Array.isArray(rules));
+
+        collected.push({
+          filePath: asset.filePath,
+          rules: rules as string[],
+        });
       });
-    });
+
+      bundleRules = collected;
+      if (cacheBundleRules) {
+        childBundleRules.set(childBundle, collected);
+      }
+    }
+
+    for (const entry of bundleRules) {
+      assetsWithRules.push(entry);
+    }
   }, bundle);
 
   return assetsWithRules;
@@ -145,7 +196,11 @@ export default new Optimizer<ParcelOptimizerOpts, unknown>({
     // Collect assets with their styleRules from the bundle graph.
     // bundleGraph traversal order is non-deterministic, so we collect first
     // and sort by filePath before concatenating.
-    const assetsWithRules = collectAssetsWithRules(bundleGraph, bundle);
+    const assetsWithRules = collectAssetsWithRules(
+      bundleGraph,
+      bundle,
+      shouldCacheBundleRules(config, options)
+    );
 
     if (assetsWithRules.length === 0) return { contents, map };
 
@@ -177,7 +232,7 @@ export default new Optimizer<ParcelOptimizerOpts, unknown>({
         await outputFS.mkdirp(distDir);
       }
 
-      const cssFileName = basename(bundle.displayName, '.html') + '.' + hash(stylesheet) + '.css';
+      const cssFileName = getCssFileName(bundle.displayName, stylesheet, config.cssFileNamePrefix);
 
       await outputFS.writeFile(
         join(distDir, cssFileName),
