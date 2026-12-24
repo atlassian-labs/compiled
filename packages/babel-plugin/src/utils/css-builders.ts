@@ -503,6 +503,17 @@ const extractObjectExpression = (node: t.ObjectExpression, meta: Metadata): CSSO
   const variables: CSSOutput['variables'] = [];
 
   node.properties.forEach((prop) => {
+    if (
+      t.isObjectMethod(prop) ||
+      (t.isObjectProperty(prop) && t.isFunctionExpression(prop.value))
+    ) {
+      throw buildCodeFrameError(
+        'Use an arrow function for dynamic style values.',
+        prop,
+        meta.parentPath
+      );
+    }
+
     if (t.isObjectProperty(prop)) {
       const key = objectPropertyToString(prop, meta);
       // Don't use prop.value directly as it extracts constants from identifiers if needed.
