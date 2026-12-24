@@ -449,5 +449,40 @@ const looseReturnTypeWithMedia: ReturnType<typeof looseCssMap> = looseCssMap({
 acceptFull(looseStyles.hasLooseMedia);
 // @ts-expect-error -- ReturnType<typeof cssMap> entry is rejected by strict XCSSProp
 acceptFull(looseReturnType.c0);
+
+// Generic variance-probe regression guard: calling a generic function whose props carry
+// XCSSProp / strict XCSSProp must infer T cleanly without excessive complexity.
+interface GenericLooseProps<T> {
+  value: T;
+  xcss?: XCSSProp<XCSSAllProperties, XCSSAllPseudos>;
+}
+interface GenericStrictProps<T> {
+  value: T;
+  xcss?: FullXCSS;
+}
+interface GenericEffectiveFullProps<T> {
+  value: T;
+  xcss?: EffectiveFullXCSS;
+}
+declare function inferGenericLoose<T>(props: GenericLooseProps<T>): T;
+declare function inferGenericStrict<T>(props: GenericStrictProps<T>): T;
+declare function inferGenericEffectiveFull<T>(props: GenericEffectiveFullProps<T>): T;
+
+const inferredLoose: string = inferGenericLoose({
+  value: 'a',
+  xcss: looseStyles.validStrictToken,
+});
+const inferredStrict: string = inferGenericStrict({
+  value: 'a',
+  xcss: fullProp,
+});
+const inferredEffectiveFull: string = inferGenericEffectiveFull({
+  value: 'a',
+  xcss: effectiveFullProp,
+});
+
 void nestedLoose;
 void looseReturnTypeWithMedia;
+void inferredLoose;
+void inferredStrict;
+void inferredEffectiveFull;
