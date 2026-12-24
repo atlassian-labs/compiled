@@ -33,7 +33,7 @@
     "@compiled/babel-plugin-strip-runtime": "^4.0.0",
     "@compiled/css": "^4.0.0",
     "@compiled/utils": "^0.14.0",
-    "enhanced-resolve": "^5.18.1"
+    "enhanced-resolve": "^5.27.3"
   },
   "devDependencies": {
     "@compiled/react": "^2.1.0",
