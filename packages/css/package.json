@@ -19,7 +19,7 @@
     "src"
   ],
   "resolutions": {
-    "css-what": ">=6.2.2",
+    "css-what": ">=8.1.0",
     "nth-check": ">=2.1.1"
   },
   "dependencies": {
