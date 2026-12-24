@@ -27,8 +27,8 @@
     "src"
   ],
   "dependencies": {
-    "@babel/core": "^7.26.10",
-    "@babel/parser": "^7.26.10",
+    "@babel/core": "^7.29.21",
+    "@babel/parser": "^7.29.21",
     "@compiled/babel-plugin": "^4.0.0",
     "@compiled/babel-plugin-strip-runtime": "^4.0.0",
     "@compiled/css": "^4.0.0",
