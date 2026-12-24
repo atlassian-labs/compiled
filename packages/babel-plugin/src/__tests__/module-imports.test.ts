@@ -225,8 +225,8 @@ describe('import specifiers', () => {
       import * as React from "react";
       import { ax, ix, CC, CS } from "@compiled/react/runtime";
       const _ = "._4ya3eESPN1{font-size:20px}";
-      const ListItem = forwardRef(
-        ({ as: C = "div", style: __cmpls, ...__cmplp }, __cmplr) => {
+      const ListItem = Object.assign(
+        forwardRef(({ as: C = "div", style: __cmpls, ...__cmplp }, __cmplr) => {
           if (__cmplp.innerRef) {
             throw new Error("Please use 'ref' instead of 'innerRef'.");
           }
@@ -241,6 +241,9 @@ describe('import specifiers', () => {
               />
             </CC>
           );
+        }),
+        {
+          __compiledStyled: true,
         }
       );
       if (process.env.NODE_ENV !== "production") {

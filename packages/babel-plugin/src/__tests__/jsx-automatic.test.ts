@@ -102,24 +102,29 @@ describe('jsx automatic', () => {
       import { ax, ix, CC, CS } from "@compiled/react/runtime";
       import { jsx as _jsx, jsxs as _jsxs } from "react/jsx-runtime";
       const _ = "._1UtDYzynoA{color:blue}";
-      forwardRef(({ as: C = "div", style: __cmpls, ...__cmplp }, __cmplr) => {
-        if (__cmplp.innerRef) {
-          throw new Error("Please use 'ref' instead of 'innerRef'.");
+      Object.assign(
+        forwardRef(({ as: C = "div", style: __cmpls, ...__cmplp }, __cmplr) => {
+          if (__cmplp.innerRef) {
+            throw new Error("Please use 'ref' instead of 'innerRef'.");
+          }
+          return _jsxs(CC, {
+            children: [
+              _jsx(CS, {
+                children: [_],
+              }),
+              _jsx(C, {
+                ...__cmplp,
+                style: __cmpls,
+                ref: __cmplr,
+                className: ax(["_1UtDYzynoA", __cmplp.className]),
+              }),
+            ],
+          });
+        }),
+        {
+          __compiledStyled: true,
         }
-        return _jsxs(CC, {
-          children: [
-            _jsx(CS, {
-              children: [_],
-            }),
-            _jsx(C, {
-              ...__cmplp,
-              style: __cmpls,
-              ref: __cmplr,
-              className: ax(["_1UtDYzynoA", __cmplp.className]),
-            }),
-          ],
-        });
-      });
+      );
       "
     `);
   });
