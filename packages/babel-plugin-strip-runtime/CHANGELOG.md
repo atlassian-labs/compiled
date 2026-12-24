@@ -1,5 +1,11 @@
 # @compiled/babel-plugin-strip-runtime
 
+## 4.0.0
+
+### Patch Changes
+
+- @compiled/css@4.0.0
+
 ## 3.0.3
 
 ### Patch Changes
