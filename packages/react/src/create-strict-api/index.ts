@@ -2,7 +2,7 @@ import type { StrictCSSProperties, CSSPseudos, CSSProps } from '../types.js';
 import { createStrictSetupError } from '../utils/error.js';
 import { type CompiledStyles, cx, type Internal$XCSSProp } from '../xcss-prop/index.js';
 
-import type { AllowedStyles, ApplySchema, ApplySchemaMap, CompiledSchemaShape } from './types.js';
+import type { CompiledSchemaShape, SchemaStyles } from './types.js';
 
 export interface StrictOptions {
   media: string;
@@ -29,8 +29,8 @@ export interface CompiledAPI<
    * <div css={redText} />
    * ```
    */
-  css<TStyles extends ApplySchema<TStyles, TSchema>>(
-    styles: AllowedStyles<TAllowedMediaQueries> & TStyles
+  css(
+    styles: SchemaStyles<TSchema, TAllowedMediaQueries>
     // NOTE: This return type is deliberately not using ReadOnly<CompiledStyles<TStyles>>
     // So it type errors when used with XCSS prop. When we update the compiler to work with
     // it we can update the return type so it stops being a type violation.
@@ -51,11 +51,8 @@ export interface CompiledAPI<
    * <div css={styles.solid} />
    * ```
    */
-  cssMap<
-    TObject extends Record<string, AllowedStyles<TAllowedMediaQueries>>,
-    TStylesMap extends ApplySchemaMap<TObject, TSchema>
-  >(
-    styles: Record<string, AllowedStyles<TAllowedMediaQueries>> & TStylesMap
+  cssMap<TStylesMap extends Record<string, SchemaStyles<TSchema, TAllowedMediaQueries>>>(
+    styles: Record<string, SchemaStyles<TSchema, TAllowedMediaQueries>> & TStylesMap
   ): {
     readonly [P in keyof TStylesMap]: CompiledStyles<TStylesMap[P]>;
   };

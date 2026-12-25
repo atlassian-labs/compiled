@@ -1,5 +1,12 @@
 # @compiled/parcel-transformer
 
+## 1.0.3
+
+### Patch Changes
+
+- @compiled/babel-plugin@4.0.0
+- @compiled/babel-plugin-strip-runtime@4.0.0
+
 ## 1.0.2
 
 ### Patch Changes

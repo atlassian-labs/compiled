@@ -1,5 +1,21 @@
 # @compiled/babel-plugin
 
+## 4.0.0
+
+### Patch Changes
+
+- Updated dependencies [1ae980b]
+  - @compiled/react@2.1.0
+  - @compiled/css@4.0.0
+
+## 3.0.5
+
+### Patch Changes
+
+- 27fafc0: Skip Babel attribute path lookups on JSX elements without matching css or xcss props.
+- Updated dependencies [0cd241a]
+  - @compiled/react@2.0.1
+
 ## 3.0.4
 
 ### Patch Changes

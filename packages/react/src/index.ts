@@ -12,6 +12,7 @@ export type {
   AllowedStyles,
   ApplySchema,
   ApplySchemaMap,
+  SchemaStyles,
 } from './create-strict-api/types.js';
 export { default as css } from './css/index.js';
 export { default as cssMap } from './css-map/index.js';
@@ -31,6 +32,7 @@ export {
   type XCSSProp,
   type CompiledStyles,
   type Internal$XCSSProp,
+  type CXStyle,
   cx,
 } from './xcss-prop/index.js';
 

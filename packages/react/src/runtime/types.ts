@@ -1,5 +1,6 @@
-import type { Depths } from '@compiled/utils';
 import type { JSX } from 'react';
+
+export type Depths = 0 | 1 | 2 | 3 | 4 | 5;
 
 export interface StyleSheetOpts {
   /**
