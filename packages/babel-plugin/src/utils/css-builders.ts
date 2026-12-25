@@ -226,6 +226,14 @@ const toCSSRule = (selector: string, result: CSSOutput) => ({
 });
 
 /**
+ * Converts an object key to a CSS property name, e.g. `fontSize` to `font-size`.
+ * Custom property names are case-sensitive so they are left as-is.
+ *
+ * @param key
+ */
+const toCSSPropertyName = (key: string): string => (key.startsWith('--') ? key : kebabCase(key));
+
+/**
  * Recursive helper function for toCSSDeclaration to handle conditional CssItems
  *
  * @param key
@@ -243,7 +251,7 @@ const toCSSDeclarationInternal = (key: string, item: CssItem): CssItem => {
       alternate: toCSSDeclarationInternal(key, item.alternate),
     };
   } else {
-    return { ...item, css: `${kebabCase(key)}: ${getItemCss(item)};` };
+    return { ...item, css: `${toCSSPropertyName(key)}: ${getItemCss(item)};` };
   }
 };
 
@@ -490,8 +498,6 @@ const extractKeyframes = (
   };
 };
 
-const isCustomPropertyName = (value: string): boolean => value.startsWith('--');
-
 /**
  * Extracts CSS data from an object expression node.
  *
@@ -517,7 +523,7 @@ const extractObjectExpression = (node: t.ObjectExpression, meta: Metadata): CSSO
         // We've found a string literal like: `color: 'blue'`
         css.push({
           type: 'unconditional',
-          css: `${isCustomPropertyName(key) ? key : kebabCase(key)}: ${
+          css: `${toCSSPropertyName(key)}: ${
             key === 'content' ? normalizeContentValue(propValue.value) : propValue.value
           };`,
         });
@@ -531,7 +537,7 @@ const extractObjectExpression = (node: t.ObjectExpression, meta: Metadata): CSSO
 
         css.push({
           type: 'unconditional',
-          css: `${isCustomPropertyName(key) ? key : kebabCase(key)}: ${
+          css: `${toCSSPropertyName(key)}: ${
             key === 'content' ? normalizeContentValue(value) : value
           };`,
         });
@@ -543,10 +549,7 @@ const extractObjectExpression = (node: t.ObjectExpression, meta: Metadata): CSSO
         // We've found a numeric literal like: `fontSize: 12`
         css.push({
           type: 'unconditional',
-          css: `${isCustomPropertyName(key) ? key : kebabCase(key)}: ${addUnitIfNeeded(
-            key,
-            propValue.value
-          )};`,
+          css: `${toCSSPropertyName(key)}: ${addUnitIfNeeded(key, propValue.value)};`,
         });
 
         return;
@@ -576,7 +579,7 @@ const extractObjectExpression = (node: t.ObjectExpression, meta: Metadata): CSSO
           t.isArrowFunctionExpression(firstExpression) &&
           t.isConditionalExpression(firstExpression.body)
         ) {
-          recomposeTemplateLiteral(propValue, `${kebabCase(key)}:`, ';');
+          recomposeTemplateLiteral(propValue, `${toCSSPropertyName(key)}:`, ';');
           result = extractTemplateLiteral(propValue, updatedMeta);
         } else {
           // We've found a template literal like: "fontSize: `${fontSize}px`"
@@ -622,7 +625,7 @@ const extractObjectExpression = (node: t.ObjectExpression, meta: Metadata): CSSO
         }
 
         if (optimizedStatement) {
-          recomposeTemplateLiteral(optimizedStatement, `${kebabCase(key)}:`, ';');
+          recomposeTemplateLiteral(optimizedStatement, `${toCSSPropertyName(key)}:`, ';');
           const result = extractTemplateLiteral(optimizedStatement, updatedMeta);
 
           css.push(...result.css);
@@ -638,7 +641,7 @@ const extractObjectExpression = (node: t.ObjectExpression, meta: Metadata): CSSO
       ) {
         const result = extractKeyframes(propValue, {
           ...updatedMeta,
-          prefix: `${kebabCase(key)}: `,
+          prefix: `${toCSSPropertyName(key)}: `,
           suffix: ';',
         });
         css.push(...result.css);
@@ -660,7 +663,7 @@ const extractObjectExpression = (node: t.ObjectExpression, meta: Metadata): CSSO
         expression,
       });
 
-      css.push({ type: 'unconditional', css: `${kebabCase(key)}: var(${name});` });
+      css.push({ type: 'unconditional', css: `${toCSSPropertyName(key)}: var(${name});` });
     } else if (t.isSpreadElement(prop)) {
       let resolvedBinding = undefined;
 
