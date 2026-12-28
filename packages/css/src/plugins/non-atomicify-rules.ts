@@ -1,6 +1,8 @@
 import type { Plugin, Rule, AtRule, Declaration, ChildNode } from 'postcss';
 import { rule } from 'postcss';
 
+import { hasNestingSelector, replaceNestingSelectors } from '../utils/nesting-selector';
+
 import { canProcessAtRule } from './at-rule-lists';
 
 interface PluginOpts {
@@ -26,7 +28,7 @@ interface PluginOpts {
 const normalizeSelector = (selector: string | undefined): string => {
   if (!selector) return '&';
   const trimmed = selector.trim();
-  return trimmed.includes('&') ? trimmed : `& ${trimmed}`;
+  return hasNestingSelector(trimmed) ? trimmed : `& ${trimmed}`;
 };
 
 /**
@@ -40,7 +42,7 @@ const normalizeSelector = (selector: string | undefined): string => {
  * e.g. `undefined` → `.cc-xxx`, `'.panel'` → `.cc-xxx .panel`, `'&:hover'` → `.cc-xxx:hover`
  */
 const scopeSelector = (selector: string | undefined, className: string): string =>
-  normalizeSelector(selector).replace(/&/g, `.${className}`);
+  replaceNestingSelectors(normalizeSelector(selector), `.${className}`);
 
 /**
  * Rewrites all selectors on a rule node to be scoped under `.className`,
