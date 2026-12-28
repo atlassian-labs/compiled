@@ -150,4 +150,52 @@ describe('parent orphaned pseudos', () => {
           "
     `);
   });
+
+  it('should not parent pseudos inside :has()', () => {
+    const actual = transform`
+      :has(:focus-visible), :not(:has(:hover)) {
+        display: block;
+      }
+    `;
+
+    expect(actual).toMatchInlineSnapshot(`
+      "
+            &:has(:focus-visible), &:not(&:has(:hover)) {
+              display: block;
+            }
+          "
+    `);
+  });
+
+  it('should not parent pseudos after a combinator', () => {
+    const actual = transform`
+      :hover span:focus, :not(:hover > span:focus) {
+        display: block;
+      }
+    `;
+
+    expect(actual).toMatchInlineSnapshot(`
+      "
+            &:hover span:focus, &:not(&:hover>span:focus) {
+              display: block;
+            }
+          "
+    `);
+  });
+
+  it('should parent every pseudo on the same element as the leading pseudo', () => {
+    const actual = transform`
+      :not(:hover), :hover:focus, :is(:hover, :focus) {
+        display: block;
+      }
+    `;
+
+    expect(actual).toMatchInlineSnapshot(`
+      "
+            &:not(&:hover), &:hover&:focus, &:is(&:hover,&:focus) {
+              display: block;
+            }
+          "
+    `);
+  });
 });

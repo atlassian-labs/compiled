@@ -174,6 +174,37 @@ describe('#css-transform', () => {
       expect(actual.join('\n')).toMatchInlineSnapshot(`"._0b4tcXPFz6:nth-child(3){color:hotpink}"`);
     });
 
+    it('should not add the class name to pseudos inside :has() or after a combinator', () => {
+      const { sheets: actual } = transformCss(`
+        :has(:focus-visible) { color: hotpink; }
+        :hover span:focus { color: hotpink; }
+      `);
+      const { sheets: expected } = transformCss(`
+        &:has(:focus-visible) { color: hotpink; }
+        &:hover span:focus { color: hotpink; }
+      `);
+
+      expect(actual).toEqual(expected);
+      expect(actual.join('\n')).toMatchInlineSnapshot(`
+        "._2eBzucPFz6:has(:focus-visible){color:hotpink}
+        ._1CdcsoPFz6:hover span:focus{color:hotpink}"
+      `);
+    });
+
+    it('should keep the class name on pseudos on the same element as the leading pseudo', () => {
+      const { sheets: actual } = transformCss(`
+        :not(:hover) { color: hotpink; }
+        :hover:not([disabled]) { opacity: 1; }
+        :focus:before { height: 1px; }
+      `);
+
+      expect(actual.join('\n')).toMatchInlineSnapshot(`
+        "._2Zi29tPFz6:not(._2Zi29tPFz6:hover){color:hotpink}
+        ._0XgDOs7dHp:hover._0XgDOs7dHp:not([disabled]){opacity:1}
+        ._4765CQHZdu:focus._4765CQHZdu:before{height:1px}"
+      `);
+    });
+
     it('should parent overlapping psuedos', () => {
       const { sheets: actual } = transformCss(
         `
