@@ -17,6 +17,7 @@ const DEFAULT_MATCH_FILTER: MatchFilter = { media: undefined, target: undefined 
 
 const kebabCase = (str: string) =>
   str
+    .replace(/^(?=(Webkit|Moz|ms|O)[A-Z])/, '-')
     .replace(/([a-z])([A-Z])/g, '$1-$2')
     .replace(/\s+/g, '-')
     .toLowerCase();
