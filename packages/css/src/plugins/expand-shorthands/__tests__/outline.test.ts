@@ -177,4 +177,22 @@ describe('outline property expander', () => {
           "
     `);
   });
+
+  it('should keep a color written as a function', () => {
+    const result = transform`
+      outline: 2px dashed rgb(0, 0, 0);
+    `;
+
+    expect(result).toContain('outline-color: rgb(0, 0, 0)');
+    expect(result).toContain('outline-width: 2px');
+  });
+
+  it('should keep a width written as a function', () => {
+    const result = transform`
+      outline: calc(1px + 1px) solid red;
+    `;
+
+    expect(result).toContain('outline-width: calc(1px + 1px)');
+    expect(result).toContain('outline-color: red');
+  });
 });

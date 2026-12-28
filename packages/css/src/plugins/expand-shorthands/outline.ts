@@ -1,7 +1,7 @@
 import type { Node } from 'postcss-values-parser';
 
 import type { ConversionFunction } from './types';
-import { globalValues, isColor } from './utils';
+import { getWidth, globalValues, isColor } from './utils';
 
 /**
  * https://developer.mozilla.org/en-US/docs/Web/CSS/outline
@@ -58,6 +58,23 @@ export const outline: ConversionFunction = (value) => {
       } else {
         // Invalid
         return true;
+      }
+    } else if (node && node.type === 'func') {
+      if (isColor(node)) {
+        if (colorValue !== '') {
+          // It has already been set - invalid!
+          return true;
+        }
+
+        colorValue = getWidth(node);
+      } else {
+        // Anything else, such as `calc()`, is a width
+        if (widthValue !== '') {
+          // It has already been set - invalid!
+          return true;
+        }
+
+        widthValue = getWidth(node);
       }
     } else if (node && node.type === 'numeric') {
       if (widthValue !== '') {
