@@ -1,5 +1,6 @@
 const unitless = {
   animationIterationCount: true,
+  aspectRatio: true,
   basePalette: true,
   borderImageOutset: true,
   borderImageSlice: true,
@@ -31,6 +32,7 @@ const unitless = {
   opacity: true,
   order: true,
   orphans: true,
+  scale: true,
   tabSize: true,
   WebkitLineClamp: true,
   widows: true,
@@ -105,7 +107,12 @@ export const units = [
 ];
 
 const isUnitlessProperty = (propertyName: string): boolean => {
-  return propertyName in unitless;
+  // Vendor prefixed properties take the same values, e.g. `WebkitBoxFlex` and `boxFlex`
+  const unprefixed = propertyName.replace(/^(Webkit|Moz|ms|O)([A-Z])/, (_, __, first) =>
+    first.toLowerCase()
+  );
+
+  return propertyName in unitless || unprefixed in unitless;
 };
 
 /**
