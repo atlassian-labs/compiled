@@ -1,5 +1,12 @@
 # @compiled/css
 
+## 4.0.0
+
+### Patch Changes
+
+- Updated dependencies [1ae980b]
+  - @compiled/react@2.1.0
+
 ## 3.1.2
 
 ### Patch Changes

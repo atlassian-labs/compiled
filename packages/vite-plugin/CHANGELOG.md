@@ -1,5 +1,13 @@
 # @compiled/vite-plugin
 
+## 2.1.1
+
+### Patch Changes
+
+- @compiled/babel-plugin@4.0.0
+- @compiled/css@4.0.0
+- @compiled/babel-plugin-strip-runtime@4.0.0
+
 ## 2.1.0
 
 ### Minor Changes
