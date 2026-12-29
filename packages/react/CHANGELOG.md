@@ -1,5 +1,11 @@
 # @compiled/react
 
+## 2.1.1
+
+### Patch Changes
+
+- 244deb7: Batch uncached non-atomic (`cssMapScoped`) style sheets within a single client `<Style>` render into one `Text.appendData()` call instead of calling `insertNonAtomicRule()` per sheet, avoiding O(N²) browser stylesheet reparsing on cold mount.
+
 ## 2.1.0
 
 ### Minor Changes
