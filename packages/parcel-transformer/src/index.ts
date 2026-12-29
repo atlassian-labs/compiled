@@ -129,6 +129,8 @@ export default new Transformer<ParcelTransformerOpts>({
     const code = asset.isASTDirty() ? undefined : await asset.getCode();
 
     const result = await transformFromAstAsync(ast.program, code, {
+      // canReuseAST rejects upstream ASTs, so Babel can transform our freshly parsed tree in place.
+      cloneInputAst: false,
       code: false,
       ast: true,
       filename: asset.filePath,
