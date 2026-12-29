@@ -11,11 +11,15 @@ type AllPseudos = { [key in CSSPseudos]?: PseudoValue };
 // Ideally we would do type checking to forbid this from containing the `@media` part,
 // but TypeScript doesn't provide a good way to do this.
 type AtRuleSecondHalf = string;
+// At-rules without a second half, e.g. `@starting-style`, directly contain styles.
+type AtRuleWithoutSecondHalf = '@starting-style';
 type AtRuleValue = PseudoValue & WhitelistedAtRule;
 type WhitelistedAtRule = {
-  [atRuleFirstHalf in CSS.AtRules]?: {
+  [atRuleFirstHalf in Exclude<CSS.AtRules, AtRuleWithoutSecondHalf>]?: {
     [atRuleSecondHalf in AtRuleSecondHalf]: AtRuleValue;
   };
+} & {
+  [atRule in AtRuleWithoutSecondHalf]?: AtRuleValue;
 };
 
 type ExtendedSelector = { [key: string]: CSSProperties | ExtendedSelector } & {
