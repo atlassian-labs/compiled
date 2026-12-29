@@ -41,6 +41,8 @@ Through the Compiled configuration file (e.g. `.compiledcssrc`), you can set opt
 
 `@compiled/parcel-transformer` accepts the following options:
 
+- `cacheBundleRules`
+- `cssFileNamePrefix`
 - `extensions`
 - `extract`
 - `extractFromDistributedCode`
@@ -51,6 +53,30 @@ Through the Compiled configuration file (e.g. `.compiledcssrc`), you can set opt
 - `ssr`
 - `styleSheetPath`
 - `transformerBabelPlugins`
+
+#### cacheBundleRules
+
+Whether `@compiled/parcel-optimizer` caches the style rules of each child bundle for the life of the worker. HTML bundles in one build walk nearly the same child bundles, so large builds spend less time collecting rules. The output is unchanged.
+
+This is only safe in a process that builds once. A rebuild can change a bundle's assets while keeping the same bundle object, and the cache then returns stale CSS.
+
+The option is ignored when HMR or the dev server is on, which covers the `parcel serve` and `parcel watch` commands with their default flags. Other repeated builds are not detected, so do not enable it for:
+
+- a watch build run with `--no-hmr`
+- a programmatic `watch()`
+- more than one `run()` in the same process
+
+- Type: `boolean`
+- Default: `false`
+
+#### cssFileNamePrefix
+
+Prefix for the name of the stylesheet that `@compiled/parcel-optimizer` extracts, which is `<prefix>.<content hash>.css`. With a fixed prefix, HTML bundles that produce the same stylesheet share one file, and the stylesheet is easy to tell apart from other CSS in the output.
+
+This only applies when `inlineCss` is `false`. The stylesheet is written straight into the dist directory, so the prefix must not contain a path separator: the build fails if it does. An empty string selects the default.
+
+- Type: `string`
+- Default: the name of the HTML bundle
 
 #### extensions
 
