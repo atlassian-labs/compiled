@@ -17,9 +17,34 @@ describe('ax - common', () => {
       'hello_there hello_world',
     ],
     ['should remove duplicate custom class names', ['a', 'a'], 'a'],
+    ['should ignore empty tokens between classes', ['  a  b ', 'b'], 'a b'],
+    ['should ignore whitespace-only class lists', [' \t\n'], undefined],
+    ['should keep non-breaking spaces in class names', ['a', 'b\u00a0'], 'a b\u00a0'],
+    [
+      'should preserve a non-breaking space before trailing separators',
+      ['a b\u00a0 \t'],
+      'a b\u00a0',
+    ],
+    [
+      'should keep short class names distinct from matching atomic group prefixes',
+      ['_syaz _syaz13q2 _1UtDYz _1UtDYzynoA'],
+      '_syaz _syaz13q2 _1UtDYz _1UtDYzynoA',
+    ],
   ])('%s', (_, params, expected) => {
     expect(ax(params)).toEqual(expected);
   });
+});
+
+describe('ax - HTML whitespace', () => {
+  it.each([' ', '    ', '\t', ' \t ', '\n', '\f', '\r', ' \n\t\f\r '])(
+    'should preserve distinct classes and apply the last atomic class across %j',
+    (separator) => {
+      expect(ax([`_foo${separator}_bar`])).toBe('_foo _bar');
+      expect(ax([`_syaz13q2${separator}_syaz5scu`])).toBe('_syaz5scu');
+      expect(ax([`_1UtDYzynoA${separator}_1UtDYzGowl`])).toBe('_1UtDYzGowl');
+      expect(ax([`button${separator}_syaz13q2`, '_syaz5scu'])).toBe('button _syaz5scu');
+    }
+  );
 });
 
 describe('ax - atomic', () => {
