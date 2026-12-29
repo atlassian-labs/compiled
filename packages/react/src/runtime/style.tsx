@@ -84,6 +84,7 @@ export default function Style(props: StyleProps): JSX.Element | null {
       const opts: StyleSheetOpts = styleContainer
         ? { ...props, container: styleContainer.container, cacheKey: styleContainer.cacheKey }
         : props;
+      let nonAtomicBatch = '';
 
       for (let i = 0; i < props.children.length; i++) {
         const sheet = props.children[i];
@@ -98,11 +99,18 @@ export default function Style(props: StyleProps): JSX.Element | null {
         // Non-atomic rules (cc- prefix from cssMapScoped) must bypass the
         // shorthand bucket sorting logic — they contain multiple declarations per rule
         // and must preserve source-order cascade within the catch-all bucket.
+        // Batch all uncached non-atomic sheets into a single Text.appendData call so
+        // the browser reparses the dedicated 'cc' <style> element once instead of
+        // once per sheet (avoiding O(N^2) reparsing on cold mount).
         if (isNonAtomicSheet(sheet)) {
-          insertNonAtomicRule(sheet, opts);
+          nonAtomicBatch += sheet;
         } else {
           insertRule(sheet, opts);
         }
+      }
+
+      if (nonAtomicBatch) {
+        insertNonAtomicRule(nonAtomicBatch, opts);
       }
     }
   }

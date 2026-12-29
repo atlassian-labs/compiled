@@ -299,6 +299,67 @@ describe('<Style />', () => {
       });
     });
 
+    it('should batch multiple non-atomic sheets into a single Text.appendData call', () => {
+      createIsolatedTest((Style) => {
+        const appendDataSpy = jest.spyOn(Text.prototype, 'appendData');
+        const sheet1 = '.cc-a .panel{color:blue}';
+        const sheet2 = '.cc-b .title{font-weight:bold}';
+        const sheet3 = '@media (max-width: 800px){.cc-c .body{margin:0}}';
+
+        render(<Style>{[sheet1, sheet2, sheet3]}</Style>);
+
+        expect(appendDataSpy).toHaveBeenCalledTimes(1);
+        expect(appendDataSpy).toHaveBeenCalledWith(sheet1 + sheet2 + sheet3);
+
+        const styles = document.head.querySelectorAll('style');
+        expect(styles).toHaveLength(1);
+        expect(styles[0].textContent).toBe(sheet1 + sheet2 + sheet3);
+      });
+    });
+
+    it('should deduplicate non-atomic sheets within a render and across subsequent renders', () => {
+      createIsolatedTest((Style) => {
+        const appendDataSpy = jest.spyOn(Text.prototype, 'appendData');
+        const sheet1 = '.cc-dup1 .panel{color:blue}';
+        const sheet2 = '.cc-dup2 .title{font-weight:bold}';
+        const sheet3 = '.cc-dup3 .icon{width:16px}';
+        const sheet4 = '.cc-dup4 .body{margin:0}';
+
+        // Duplicates within a single render are deduplicated and batched into 1 call.
+        render(<Style>{[sheet1, sheet2, sheet1]}</Style>);
+        expect(appendDataSpy).toHaveBeenCalledTimes(1);
+        expect(appendDataSpy).toHaveBeenLastCalledWith(sheet1 + sheet2);
+
+        // Subsequent render appends only the uncached delta in 1 call.
+        render(<Style>{[sheet2, sheet3, sheet4, sheet3]}</Style>);
+        expect(appendDataSpy).toHaveBeenCalledTimes(2);
+        expect(appendDataSpy).toHaveBeenLastCalledWith(sheet3 + sheet4);
+
+        // Render with only already-cached sheets makes 0 additional appendData calls.
+        render(<Style>{[sheet1, sheet2, sheet3, sheet4]}</Style>);
+        expect(appendDataSpy).toHaveBeenCalledTimes(2);
+
+        const styles = document.head.querySelectorAll('style');
+        expect(styles).toHaveLength(1);
+        expect(styles[0].textContent).toBe(sheet1 + sheet2 + sheet3 + sheet4);
+      });
+    });
+
+    it('should not call Text.appendData or create a cc style element for atomic-only renders', () => {
+      createIsolatedTest((Style) => {
+        const appendDataSpy = jest.spyOn(Text.prototype, 'appendData');
+
+        render(<Style>{['._a1234567{color:blue}', '._b1234567{display:block}']}</Style>);
+
+        expect(appendDataSpy).not.toHaveBeenCalled();
+
+        // Both rules target the single '' atomic bucket; no empty 'cc' <style> should exist.
+        const styles = document.head.querySelectorAll('style');
+        expect(styles).toHaveLength(1);
+        expect(styles[0].sheet?.cssRules).toHaveLength(2);
+      });
+    });
+
     it('should inject atomic cssMap rules and cssMapScoped rules into separate buckets', () => {
       createIsolatedTest((Style) => {
         // atomic rule: border-bottom shorthand → s-4 bucket
