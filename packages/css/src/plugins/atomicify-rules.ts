@@ -7,6 +7,8 @@ import {
 import type { Plugin, ChildNode, Declaration, Container, Rule, AtRule } from 'postcss';
 import { rule } from 'postcss';
 
+import { hasNestingSelector, replaceNestingSelectors } from '../utils/nesting-selector';
+
 import { canProcessAtRule } from './at-rule-lists';
 
 /**
@@ -98,7 +100,7 @@ const normalizeSelector = (selector: string | undefined) => {
   // We want to build a consistent selector that we will use to generate the group hash.
   // Because of that we trim whitespace.
   const trimmed = selector.trim();
-  if (trimmed.indexOf('&') === -1) {
+  if (!hasNestingSelector(trimmed)) {
     return `& ${trimmed}`;
   }
 
@@ -112,7 +114,7 @@ const normalizeSelector = (selector: string | undefined) => {
  * @param parentClassName
  */
 const replaceNestingSelector = (selector: string, parentClassName: string) => {
-  return selector.replace(/&/g, `.${parentClassName}`);
+  return replaceNestingSelectors(selector, `.${parentClassName}`);
 };
 
 /**

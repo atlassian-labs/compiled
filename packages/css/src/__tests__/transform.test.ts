@@ -606,6 +606,29 @@ describe('#css-transform', () => {
     });
   });
 
+  describe('ampersands that are not nesting selectors', () => {
+    it('should keep an ampersand inside a quoted attribute value', () => {
+      const { sheets } = transformCss(`a[href*="a=1&b=2"] { color: red; }`);
+
+      expect(sheets.join('')).toMatch(/^\._\w+ a\[href\*="a=1&b=2"\]\{color:red\}$/);
+    });
+
+    it('should only replace the nesting selector when both are present', () => {
+      const { sheets } = transformCss(`&[data-name='R&D'] { color: red; }`);
+
+      expect(sheets.join('')).toMatch(/^\._\w+\[data-name='R&D'\]\{color:red\}$/);
+    });
+
+    it('should keep them in non-atomic styles', () => {
+      const { sheets } = transformCss(`a[href*="a=1&b=2"] { color: red; }`, defaultOpts, {
+        nonAtomic: true,
+        nonAtomicClassName: 'cc-test',
+      });
+
+      expect(sheets.join('')).toBe('.cc-test a[href*="a=1&b=2"]{color:red}');
+    });
+  });
+
   describe('flatten multiple selectors', () => {
     it('should flatten multiple selectors when configured (by default)', () => {
       const { sheets: actual } = transformCss(`div, span { color: red; }`);
