@@ -13,6 +13,17 @@ describe('styled component behaviour', () => {
   const transform = (code: string, opts: TransformOptions = {}) =>
     transformCode(code, { pretty: false, ...opts });
 
+  it.each(['width: function ({ width }) { return width; }', 'width({ width }) { return width; }'])(
+    'reports unsupported function syntax in a style object: %s',
+    (property) => {
+      expect(() =>
+        transform(
+          `import { styled } from '@compiled/react'; const Box = styled.div({ ${property} });`
+        )
+      ).toThrow('Use an arrow function for dynamic style values');
+    }
+  );
+
   it('should generate styled object call expression component code', () => {
     const code = `
       import { styled } from '@compiled/react';
