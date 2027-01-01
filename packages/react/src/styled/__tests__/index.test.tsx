@@ -3,6 +3,8 @@
 import { styled } from '@compiled/react';
 import { render } from '@testing-library/react';
 
+import { BaseHeading } from './__fixtures__/base-heading';
+
 const em = (str: string | number) => str;
 
 describe('styled component', () => {
@@ -207,6 +209,37 @@ describe('styled component', () => {
     const { getByText } = render(<StyledDiv>Hello world</StyledDiv>);
 
     expect(getByText('Hello world').tagName).toEqual('DIV');
+  });
+
+  it('should apply every styled layer to the element selected by as', () => {
+    const Heading = styled(BaseHeading)`
+      color: blue;
+    `;
+    const Title = styled(Heading)({ marginTop: 8 });
+    let element: HTMLElement | null = null;
+
+    const { getByRole } = render(
+      <Title
+        as="h1"
+        ref={(node) => {
+          element = node;
+        }}>
+        Title
+      </Title>
+    );
+
+    const title = getByRole('heading', { level: 1 });
+    expect(title).toBe(element);
+    expect(title.hasAttribute('as')).toBe(false);
+    expect(title).toHaveCompiledCss({ fontSize: '24px', color: 'blue', marginTop: '8px' });
+  });
+
+  it('should still replace an ordinary component when as is passed', () => {
+    const C = () => <div>base</div>;
+    const Heading = styled(C)({ color: 'blue' });
+    const { getByRole } = render(<Heading as="h1" />);
+
+    expect(getByRole('heading', { level: 1 })).toHaveCompiledCss('color', 'blue');
   });
 
   it('should override css prop styles', () => {

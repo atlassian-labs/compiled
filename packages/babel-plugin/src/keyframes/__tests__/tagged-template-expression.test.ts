@@ -811,8 +811,8 @@ describe('keyframes transforms a tagged template expression', () => {
           const _2 = "._1gBibyeStc{animation-name:k1a3bdtb}";
           const _ = "._0nFVCGFSlo{animation-duration:2s}";
           const fadeOut = null;
-          const StyledComponent = forwardRef(
-            ({ as: C = "div", style: __cmpls, ...__cmplp }, __cmplr) => {
+          const StyledComponent = Object.assign(
+            forwardRef(({ as: C = "div", style: __cmpls, ...__cmplp }, __cmplr) => {
               if (__cmplp.innerRef) {
                 throw new Error("Please use 'ref' instead of 'innerRef'.");
               }
@@ -827,6 +827,9 @@ describe('keyframes transforms a tagged template expression', () => {
                   />
                 </CC>
               );
+            }),
+            {
+              __compiledStyled: true,
             }
           );
           "
@@ -843,8 +846,8 @@ describe('keyframes transforms a tagged template expression', () => {
             "@keyframes k1a3bdtb{0%{opacity:1}25%{opacity:1}25%{opacity:0.75}50%{opacity:0.5}to{opacity:0}}";
           const _ = "._2fBhte8AMq{animation:k1a3bdtb 2s ease-in-out}";
           const fadeOut = null;
-          const StyledComponent = forwardRef(
-            ({ as: C = "div", style: __cmpls, ...__cmplp }, __cmplr) => {
+          const StyledComponent = Object.assign(
+            forwardRef(({ as: C = "div", style: __cmpls, ...__cmplp }, __cmplr) => {
               if (__cmplp.innerRef) {
                 throw new Error("Please use 'ref' instead of 'innerRef'.");
               }
@@ -859,6 +862,9 @@ describe('keyframes transforms a tagged template expression', () => {
                   />
                 </CC>
               );
+            }),
+            {
+              __compiledStyled: true,
             }
           );
           "
@@ -883,8 +889,8 @@ describe('keyframes transforms a tagged template expression', () => {
             "._2fBhteogj4{animation:k1i6i4z9 2s ease-in-out,k1tsdnyk 2s ease-in-out}";
           const fadeOut = null;
           const darken = null;
-          const StyledComponent = forwardRef(
-            ({ as: C = "div", style: __cmpls, ...__cmplp }, __cmplr) => {
+          const StyledComponent = Object.assign(
+            forwardRef(({ as: C = "div", style: __cmpls, ...__cmplp }, __cmplr) => {
               if (__cmplp.innerRef) {
                 throw new Error("Please use 'ref' instead of 'innerRef'.");
               }
@@ -899,6 +905,9 @@ describe('keyframes transforms a tagged template expression', () => {
                   />
                 </CC>
               );
+            }),
+            {
+              __compiledStyled: true,
             }
           );
           "
@@ -921,8 +930,8 @@ describe('keyframes transforms a tagged template expression', () => {
           const _2 = "._1gBibyeStc{animation-name:k1a3bdtb}";
           const _ = "._0nFVCGFSlo{animation-duration:2s}";
           const fadeOut = null;
-          const StyledComponent = forwardRef(
-            ({ as: C = "div", style: __cmpls, ...__cmplp }, __cmplr) => {
+          const StyledComponent = Object.assign(
+            forwardRef(({ as: C = "div", style: __cmpls, ...__cmplp }, __cmplr) => {
               if (__cmplp.innerRef) {
                 throw new Error("Please use 'ref' instead of 'innerRef'.");
               }
@@ -937,6 +946,9 @@ describe('keyframes transforms a tagged template expression', () => {
                   />
                 </CC>
               );
+            }),
+            {
+              __compiledStyled: true,
             }
           );
           "
@@ -953,8 +965,8 @@ describe('keyframes transforms a tagged template expression', () => {
             "@keyframes k1a3bdtb{0%{opacity:1}25%{opacity:1}25%{opacity:0.75}50%{opacity:0.5}to{opacity:0}}";
           const _ = "._2fBhte8AMq{animation:k1a3bdtb 2s ease-in-out}";
           const fadeOut = null;
-          const StyledComponent = forwardRef(
-            ({ as: C = "div", style: __cmpls, ...__cmplp }, __cmplr) => {
+          const StyledComponent = Object.assign(
+            forwardRef(({ as: C = "div", style: __cmpls, ...__cmplp }, __cmplr) => {
               if (__cmplp.innerRef) {
                 throw new Error("Please use 'ref' instead of 'innerRef'.");
               }
@@ -969,6 +981,9 @@ describe('keyframes transforms a tagged template expression', () => {
                   />
                 </CC>
               );
+            }),
+            {
+              __compiledStyled: true,
             }
           );
           "
@@ -993,8 +1008,8 @@ describe('keyframes transforms a tagged template expression', () => {
             "._2fBhteogj4{animation:k1i6i4z9 2s ease-in-out,k1tsdnyk 2s ease-in-out}";
           const fadeOut = null;
           const darken = null;
-          const StyledComponent = forwardRef(
-            ({ as: C = "div", style: __cmpls, ...__cmplp }, __cmplr) => {
+          const StyledComponent = Object.assign(
+            forwardRef(({ as: C = "div", style: __cmpls, ...__cmplp }, __cmplr) => {
               if (__cmplp.innerRef) {
                 throw new Error("Please use 'ref' instead of 'innerRef'.");
               }
@@ -1009,6 +1024,9 @@ describe('keyframes transforms a tagged template expression', () => {
                   />
                 </CC>
               );
+            }),
+            {
+              __compiledStyled: true,
             }
           );
           "

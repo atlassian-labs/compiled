@@ -923,8 +923,8 @@ describe('keyframes', () => {
             const _2 = "._1gBibyvXa7{animation-name:k1wmcptp}";
             const _ = "._0nFVCGFSlo{animation-duration:2s}";
             const fadeOut = null;
-            const StyledComponent = forwardRef(
-              ({ as: C = "div", style: __cmpls, ...__cmplp }, __cmplr) => {
+            const StyledComponent = Object.assign(
+              forwardRef(({ as: C = "div", style: __cmpls, ...__cmplp }, __cmplr) => {
                 if (__cmplp.innerRef) {
                   throw new Error("Please use 'ref' instead of 'innerRef'.");
                 }
@@ -939,6 +939,9 @@ describe('keyframes', () => {
                     />
                   </CC>
                 );
+              }),
+              {
+                __compiledStyled: true,
               }
             );
             "
@@ -955,8 +958,8 @@ describe('keyframes', () => {
               "@keyframes k1wmcptp{0%{opacity:1}25%{opacity:1}25%{opacity:0.75}50%{opacity:0.5}to{opacity:0}}";
             const _ = "._2fBhtejrRN{animation:k1wmcptp 2s ease-in-out}";
             const fadeOut = null;
-            const StyledComponent = forwardRef(
-              ({ as: C = "div", style: __cmpls, ...__cmplp }, __cmplr) => {
+            const StyledComponent = Object.assign(
+              forwardRef(({ as: C = "div", style: __cmpls, ...__cmplp }, __cmplr) => {
                 if (__cmplp.innerRef) {
                   throw new Error("Please use 'ref' instead of 'innerRef'.");
                 }
@@ -971,6 +974,9 @@ describe('keyframes', () => {
                     />
                   </CC>
                 );
+              }),
+              {
+                __compiledStyled: true,
               }
             );
             "
@@ -995,8 +1001,8 @@ describe('keyframes', () => {
               "._2fBhtei1ID{animation:k1m8j3od 2s ease-in-out,k1mcm2lv 2s ease-in-out}";
             const fadeOut = null;
             const darken = null;
-            const StyledComponent = forwardRef(
-              ({ as: C = "div", style: __cmpls, ...__cmplp }, __cmplr) => {
+            const StyledComponent = Object.assign(
+              forwardRef(({ as: C = "div", style: __cmpls, ...__cmplp }, __cmplr) => {
                 if (__cmplp.innerRef) {
                   throw new Error("Please use 'ref' instead of 'innerRef'.");
                 }
@@ -1011,6 +1017,9 @@ describe('keyframes', () => {
                     />
                   </CC>
                 );
+              }),
+              {
+                __compiledStyled: true,
               }
             );
             "
@@ -1033,8 +1042,8 @@ describe('keyframes', () => {
             const _2 = "._1gBibyvXa7{animation-name:k1wmcptp}";
             const _ = "._0nFVCGFSlo{animation-duration:2s}";
             const fadeOut = null;
-            const StyledComponent = forwardRef(
-              ({ as: C = "div", style: __cmpls, ...__cmplp }, __cmplr) => {
+            const StyledComponent = Object.assign(
+              forwardRef(({ as: C = "div", style: __cmpls, ...__cmplp }, __cmplr) => {
                 if (__cmplp.innerRef) {
                   throw new Error("Please use 'ref' instead of 'innerRef'.");
                 }
@@ -1049,6 +1058,9 @@ describe('keyframes', () => {
                     />
                   </CC>
                 );
+              }),
+              {
+                __compiledStyled: true,
               }
             );
             "
@@ -1065,8 +1077,8 @@ describe('keyframes', () => {
               "@keyframes k1wmcptp{0%{opacity:1}25%{opacity:1}25%{opacity:0.75}50%{opacity:0.5}to{opacity:0}}";
             const _ = "._2fBhtejrRN{animation:k1wmcptp 2s ease-in-out}";
             const fadeOut = null;
-            const StyledComponent = forwardRef(
-              ({ as: C = "div", style: __cmpls, ...__cmplp }, __cmplr) => {
+            const StyledComponent = Object.assign(
+              forwardRef(({ as: C = "div", style: __cmpls, ...__cmplp }, __cmplr) => {
                 if (__cmplp.innerRef) {
                   throw new Error("Please use 'ref' instead of 'innerRef'.");
                 }
@@ -1081,6 +1093,9 @@ describe('keyframes', () => {
                     />
                   </CC>
                 );
+              }),
+              {
+                __compiledStyled: true,
               }
             );
             "
@@ -1105,8 +1120,8 @@ describe('keyframes', () => {
               "._2fBhtei1ID{animation:k1m8j3od 2s ease-in-out,k1mcm2lv 2s ease-in-out}";
             const fadeOut = null;
             const darken = null;
-            const StyledComponent = forwardRef(
-              ({ as: C = "div", style: __cmpls, ...__cmplp }, __cmplr) => {
+            const StyledComponent = Object.assign(
+              forwardRef(({ as: C = "div", style: __cmpls, ...__cmplp }, __cmplr) => {
                 if (__cmplp.innerRef) {
                   throw new Error("Please use 'ref' instead of 'innerRef'.");
                 }
@@ -1121,6 +1136,9 @@ describe('keyframes', () => {
                     />
                   </CC>
                 );
+              }),
+              {
+                __compiledStyled: true,
               }
             );
             "
@@ -1321,8 +1339,8 @@ describe('keyframes', () => {
             const _2 = "._1gBibyaeLJ{animation-name:khheuil}";
             const _ = "._0nFVCGFSlo{animation-duration:2s}";
             const fadeOut = null;
-            const StyledComponent = forwardRef(
-              ({ as: C = "div", style: __cmpls, ...__cmplp }, __cmplr) => {
+            const StyledComponent = Object.assign(
+              forwardRef(({ as: C = "div", style: __cmpls, ...__cmplp }, __cmplr) => {
                 if (__cmplp.innerRef) {
                   throw new Error("Please use 'ref' instead of 'innerRef'.");
                 }
@@ -1337,6 +1355,9 @@ describe('keyframes', () => {
                     />
                   </CC>
                 );
+              }),
+              {
+                __compiledStyled: true,
               }
             );
             "
@@ -1353,8 +1374,8 @@ describe('keyframes', () => {
               "@keyframes khheuil{0%{opacity:1}25%{opacity:1}25%{opacity:0.75}50%{opacity:0.5}to{opacity:0}}";
             const _ = "._2fBhtewV72{animation:khheuil 2s ease-in-out}";
             const fadeOut = null;
-            const StyledComponent = forwardRef(
-              ({ as: C = "div", style: __cmpls, ...__cmplp }, __cmplr) => {
+            const StyledComponent = Object.assign(
+              forwardRef(({ as: C = "div", style: __cmpls, ...__cmplp }, __cmplr) => {
                 if (__cmplp.innerRef) {
                   throw new Error("Please use 'ref' instead of 'innerRef'.");
                 }
@@ -1369,6 +1390,9 @@ describe('keyframes', () => {
                     />
                   </CC>
                 );
+              }),
+              {
+                __compiledStyled: true,
               }
             );
             "
@@ -1393,8 +1417,8 @@ describe('keyframes', () => {
               "._2fBhtedrE1{animation:k15szqvw 2s ease-in-out,k164f01r 2s ease-in-out}";
             const fadeOut = null;
             const darken = null;
-            const StyledComponent = forwardRef(
-              ({ as: C = "div", style: __cmpls, ...__cmplp }, __cmplr) => {
+            const StyledComponent = Object.assign(
+              forwardRef(({ as: C = "div", style: __cmpls, ...__cmplp }, __cmplr) => {
                 if (__cmplp.innerRef) {
                   throw new Error("Please use 'ref' instead of 'innerRef'.");
                 }
@@ -1409,6 +1433,9 @@ describe('keyframes', () => {
                     />
                   </CC>
                 );
+              }),
+              {
+                __compiledStyled: true,
               }
             );
             "
@@ -1431,8 +1458,8 @@ describe('keyframes', () => {
             const _2 = "._1gBibyaeLJ{animation-name:khheuil}";
             const _ = "._0nFVCGFSlo{animation-duration:2s}";
             const fadeOut = null;
-            const StyledComponent = forwardRef(
-              ({ as: C = "div", style: __cmpls, ...__cmplp }, __cmplr) => {
+            const StyledComponent = Object.assign(
+              forwardRef(({ as: C = "div", style: __cmpls, ...__cmplp }, __cmplr) => {
                 if (__cmplp.innerRef) {
                   throw new Error("Please use 'ref' instead of 'innerRef'.");
                 }
@@ -1447,6 +1474,9 @@ describe('keyframes', () => {
                     />
                   </CC>
                 );
+              }),
+              {
+                __compiledStyled: true,
               }
             );
             "
@@ -1463,8 +1493,8 @@ describe('keyframes', () => {
               "@keyframes khheuil{0%{opacity:1}25%{opacity:1}25%{opacity:0.75}50%{opacity:0.5}to{opacity:0}}";
             const _ = "._2fBhtewV72{animation:khheuil 2s ease-in-out}";
             const fadeOut = null;
-            const StyledComponent = forwardRef(
-              ({ as: C = "div", style: __cmpls, ...__cmplp }, __cmplr) => {
+            const StyledComponent = Object.assign(
+              forwardRef(({ as: C = "div", style: __cmpls, ...__cmplp }, __cmplr) => {
                 if (__cmplp.innerRef) {
                   throw new Error("Please use 'ref' instead of 'innerRef'.");
                 }
@@ -1479,6 +1509,9 @@ describe('keyframes', () => {
                     />
                   </CC>
                 );
+              }),
+              {
+                __compiledStyled: true,
               }
             );
             "
@@ -1503,8 +1536,8 @@ describe('keyframes', () => {
               "._2fBhtedrE1{animation:k15szqvw 2s ease-in-out,k164f01r 2s ease-in-out}";
             const fadeOut = null;
             const darken = null;
-            const StyledComponent = forwardRef(
-              ({ as: C = "div", style: __cmpls, ...__cmplp }, __cmplr) => {
+            const StyledComponent = Object.assign(
+              forwardRef(({ as: C = "div", style: __cmpls, ...__cmplp }, __cmplr) => {
                 if (__cmplp.innerRef) {
                   throw new Error("Please use 'ref' instead of 'innerRef'.");
                 }
@@ -1519,6 +1552,9 @@ describe('keyframes', () => {
                     />
                   </CC>
                 );
+              }),
+              {
+                __compiledStyled: true,
               }
             );
             "

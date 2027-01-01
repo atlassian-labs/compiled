@@ -116,6 +116,15 @@ const styledTemplate = (opts: StyledTemplateOpts, meta: Metadata): t.Node => {
     ? styledStyleProp(opts.variables)
     : t.identifier(STYLE_IDENTIFIER_NAME);
   const isInBuiltComponent = opts.tag.type === 'InBuiltComponent';
+  // A styled base can come from a separately compiled module. Let the base
+  // consume `as` so each wrapper still contributes its styles and props.
+  const target =
+    !isInBuiltComponent && opts.tag.name === 'C'
+      ? meta.parentPath.scope.generateUidIdentifier('Component').name
+      : 'C';
+  const objectConstructor = meta.parentPath.scope.getBinding('Object')
+    ? '({}).constructor'
+    : 'Object';
   // This completely depends on meta.parentPath to be the styled component.
   // If this changes please pass the component in another way
   const invalidDomProps = isInBuiltComponent ? getInvalidDomProps(meta.parentPath) : [];
@@ -150,13 +159,21 @@ const styledTemplate = (opts: StyledTemplateOpts, meta: Metadata): t.Node => {
     ['development', 'test'].includes(process.env.BABEL_ENV || '') ||
     ['development', 'test'].includes(process.env.NODE_ENV || '');
 
-  return template(
+  const component = template.expression(
     `
-  forwardRef(({
-    as: C = ${buildComponentTag(opts.tag)},
+  ${objectConstructor}.assign(forwardRef(({
+    as: ${target} = ${buildComponentTag(opts.tag)},
     style: ${STYLE_IDENTIFIER_NAME},
     ...${PROPS_IDENTIFIER_NAME}
   }, ${REF_IDENTIFIER_NAME}) => {
+    ${
+      !isInBuiltComponent
+        ? `if (${target} !== ${opts.tag.name} && ${opts.tag.name}.__compiledStyled === true) {
+          ${PROPS_IDENTIFIER_NAME}.as = ${target};
+          ${target} = ${opts.tag.name};
+        }`
+        : ''
+    }
     ${
       isDevelopmentEnv
         ? `if (${PROPS_IDENTIFIER_NAME}.innerRef) {
@@ -175,7 +192,7 @@ const styledTemplate = (opts: StyledTemplateOpts, meta: Metadata): t.Node => {
     return (
       <CC>
         <CS ${nonceAttribute}>{%%cssNode%%}</CS>
-        <C
+        <${target}
           {...${hasInvalidDomProps ? DOM_PROPS_IDENTIFIER_NAME : PROPS_IDENTIFIER_NAME}}
           style={%%styleProp%%}
           ref={${REF_IDENTIFIER_NAME}}
@@ -183,7 +200,7 @@ const styledTemplate = (opts: StyledTemplateOpts, meta: Metadata): t.Node => {
         />
       </CC>
     );
-  });
+  }), { __compiledStyled: true })
 `,
     {
       plugins: ['jsx'],
@@ -191,7 +208,9 @@ const styledTemplate = (opts: StyledTemplateOpts, meta: Metadata): t.Node => {
   )({
     styleProp,
     cssNode: t.arrayExpression(unique(opts.sheets).map((sheet: string) => hoistSheet(sheet, meta))),
-  }) as t.Node;
+  });
+
+  return t.addComment(component, 'leading', '#__PURE__');
 };
 
 /**

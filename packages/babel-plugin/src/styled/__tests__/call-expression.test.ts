@@ -24,8 +24,8 @@ describe('styled object call expression', () => {
       const StyledComponent = styled.div({
         color: "blue",
       });
-      const CompiledComponent = forwardRef(
-        ({ as: C = "div", style: __cmpls, ...__cmplp }, __cmplr) => {
+      const CompiledComponent = Object.assign(
+        forwardRef(({ as: C = "div", style: __cmpls, ...__cmplp }, __cmplr) => {
           if (__cmplp.innerRef) {
             throw new Error("Please use 'ref' instead of 'innerRef'.");
           }
@@ -40,6 +40,9 @@ describe('styled object call expression', () => {
               />
             </CC>
           );
+        }),
+        {
+          __compiledStyled: true,
         }
       );
       "
@@ -621,8 +624,8 @@ describe('styled object call expression', () => {
       const color = "red";
       const color2 = "blue";
       const size = 5;
-      const Component = forwardRef(
-        ({ as: C = "div", style: __cmpls, ...__cmplp }, __cmplr) => {
+      const Component = Object.assign(
+        forwardRef(({ as: C = "div", style: __cmpls, ...__cmplp }, __cmplr) => {
           if (__cmplp.innerRef) {
             throw new Error("Please use 'ref' instead of 'innerRef'.");
           }
@@ -638,6 +641,9 @@ describe('styled object call expression', () => {
               />
             </CC>
           );
+        }),
+        {
+          __compiledStyled: true,
         }
       );
       "
@@ -655,8 +661,8 @@ describe('styled object call expression', () => {
 
     expect(actual).toMatchInlineSnapshot(`
       "const _ = "._4FKVYE4O4J{padding:var(--_1hhnq9y)}";
-      const Container = forwardRef(
-        ({ as: C = "div", style: __cmpls, ...__cmplp }, __cmplr) => {
+      const Container = Object.assign(
+        forwardRef(({ as: C = "div", style: __cmpls, ...__cmplp }, __cmplr) => {
           if (__cmplp.innerRef) {
             throw new Error("Please use 'ref' instead of 'innerRef'.");
           }
@@ -675,6 +681,9 @@ describe('styled object call expression', () => {
               />
             </CC>
           );
+        }),
+        {
+          __compiledStyled: true,
         }
       );
       "
@@ -696,8 +705,8 @@ describe('styled object call expression', () => {
       const _3 = "._1ZnuxbJg58{padding-right:8px}";
       const _2 = "._0Of8r2UNDJ{padding-top:4px}";
       const _ = "._4FKVYEfpjR{padding:var(--_1dm0vu2)}";
-      const Container = forwardRef(
-        ({ as: C = "div", style: __cmpls, ...__cmplp }, __cmplr) => {
+      const Container = Object.assign(
+        forwardRef(({ as: C = "div", style: __cmpls, ...__cmplp }, __cmplr) => {
           if (__cmplp.innerRef) {
             throw new Error("Please use 'ref' instead of 'innerRef'.");
           }
@@ -716,6 +725,9 @@ describe('styled object call expression', () => {
               />
             </CC>
           );
+        }),
+        {
+          __compiledStyled: true,
         }
       );
       "
